@@ -244,7 +244,77 @@ const INITIAL_STATE = {
   loginLogs: [],
   lastModified: 0
 };
+// === 11/18 第2回幹部代会議 追加分データ＆自動合体処理 ===
+const NOV18_NEW_TASKS = [
+  { id: "todo-19", createdAt: 1019, who: "滑川優斗（ドラム（パトリ））", when: "11/18会議後すぐ（来週会議まで）", what: "ベース講習（Age Factory）のドラムサポート代役が見つかるか、ドラムグループへ募集を流す。（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" },
+  { id: "todo-20", createdAt: 1020, who: "安部建人（部長）", when: "11/18会議後すぐ（来週会議まで）", what: "ベース講習のOB（うっちーさん）参加および4回生ドラムでの代役可否について、片桐さんへ連絡し話を通す。（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" },
+  { id: "todo-21", createdAt: 1021, who: "パートリーダー（パトリ）", when: "11/18会議終了後すぐ（来週会議まで）", what: "未実施のパトリは各パートのグループLINEへ「壊れている箇所・欲しい機材」の機材要望フォームを流す（すでに流したパトリは回答を取りまとめる）。（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" },
+  { id: "todo-22", createdAt: 1022, who: "幹部代全員", when: "各フォームの期限厳守", what: "配信された各種アンケート・フォームへ提出期限を守って全員回答する。次回話したいことがあれば議題募集フォームへ投稿する。（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" },
+  { id: "todo-23", createdAt: 1023, who: "朱函悦（機材車）", when: "12月定例前まで", what: "マーシャルのヘッドアンプおよびカメラ隊のカメラが機材車（5人乗りバン）に積載可能か、先輩（ジャミンさん）に確認する。また12月定例用に緩衝材を準備する。（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" },
+  { id: "todo-24", createdAt: 1024, who: "杉原和貴（渉外）", when: "順次（早割・空き確認）", what: "フレマン（外箱開催決定）に向けて、候補となるライブハウスの選定・内見・予約手配を進める（最悪は府中Flight・池袋BlackHole）。（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" },
+  { id: "todo-25", createdAt: 1025, who: "平野春音（会計）", when: "12月定例前まで", what: "12月定例ライブの出演費（1バンド7,500円・2バンド8,500円・3バンド9,000円）の周知・徴収準備を進める。（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" },
+  { id: "todo-26", createdAt: 1026, who: "ボーカル（パトリ）・ギター（パトリ）・ベース（パトリ）・ドラム（パトリ）", when: "12月定例前まで", what: "12月定例ライブのローディー表を「部を半分ずつ固定」「準備と撤収を分離」のルールで作成する（ローディー不要な人の事前確認も行う／キーボードは森柊実らで独自対応）。（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" },
+  { id: "todo-27", createdAt: 1027, who: "6限に大学にいるメンバー", when: "12月定例前日", what: "12月定例ライブ前日夜等の機材搬出（スタジオ→安部建人宅へ台車で運搬）を手伝う。（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" },
+  { id: "todo-28", createdAt: 1028, who: "安部建人（部長）", when: "次回会議から常時", what: "今後の会議でタイムキープをしっかり徹底する。また部員共有フォルダの共有準備を進める。（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" },
+  { id: "todo-29", createdAt: 1029, who: "幹部代全員", when: "次回（第3回）幹部代会議", what: "【次回（第3回）幹部代会議で議論・決定する持ち越し事項】\n① 2月ライブ課題（個人のバンド数上限、落選企画バンドの優先、1バンド保障、さつまりさんの件）\n② マーシャルヘッドアンプ用ケース購入（ハード4万円 vs ソフト3,000円、他パート要望との優先度比較）\n③ ベース講習OB（うっちーさん）のスタジオ立ち入り（現役代役が見つからなかった場合）および他OBの扱い\n④ 部員共有フォルダの共有、卒パ日程（3/24）最終確認\n⑤ 機材搬入（スタジオへ戻す作業）の担当、撤収ローディーの次バンド呼び出し案（必要に応じ）\n⑥ 撤収時の詳細な人員再配置フロー（次回設営前の会議までに詰める）（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" }
+];
 
+const NOV18_CATEGORY_UPDATES = {
+  "cat-2": "■ バンド練習枠・枠決め・ベース講習の優先練習枠とOB対応",
+  "cat-3": "■ 定例投票・12月定例ライブの運営ルール・ローディー改善",
+  "cat-4": "■ 2月・3月・卒パ・春学期（5月・6月）・フレマンの会場・日程と運営方針",
+  "cat-5": "■ 機材・備品の購入、修理、機材車運搬・保管ルール",
+  "cat-6": "■ 学祭・生花手配・新歓SNS広報・学祭反省とセクション人員再配置"
+};
+
+const NOV18_NEW_DECISIONS = {
+  "cat-1": [
+    { id: "dec-109", createdAt: 3109, title: "【11/18追加】会議タイムキープの徹底（11/18幹部代）", content: "進行兼タイムキーパーの「安部建人」は、会議が長引かないようタイムキープをしっかり徹底する。", importance: 0 }
+  ],
+  "cat-2": [
+    { id: "dec-204", createdAt: 3204, title: "【11/18追加】ベース講習のOB（うっちーさん）スタジオ立ち入り対応（11/18幹部代）", content: "Age Factoryのバンド合わせにOBのうっちーさんを入れるかは即決せず、まず滑川優斗がドラムグループへ募集を流すとともに安部建人から片桐さんへ連絡して現役のドラムサポート代役を探す。見つからなければ来週再度検討する。", importance: 0 }
+  ],
+  "cat-3": [
+    { id: "dec-306", createdAt: 3306, title: "【11/18追加】12月定例ライブの出演費（11/18幹部代）", content: "箱代30万2,500円・出演41人（1バンド28人・2バンド12人・3バンド1人）の試算をもとに、「1バンド：7,500円、2バンド：8,500円、3バンド：9,000円」（収支＋1万8,500円見込み）に決定。", importance: 0 },
+    { id: "dec-307", createdAt: 3307, title: "【11/18追加】ローディー運用の改善ルール（11/18幹部代）", content: "転換押し・ローディー忘れ対策として、①ローディーを「固定する」（ダブルスコア）、②固定単位は「部をさらに半分ずつ（臨機応変）で固定」（ダブルスコア）、③「準備（設営）ローディーと撤収ローディーを分ける」ことに決定。まず12月定例で試し、反省を見て改善する。キーボードは人数が少ないため別枠とし独自に運用する。", importance: 0 }
+  ],
+  "cat-4": [
+    { id: "dec-405", createdAt: 3405, title: "【11/18追加】卒業パーティー（卒パ）の日程（11/18幹部代）", content: "日程は「3月24日（水）」とする方向で合意（必要に応じ来週最終確認）。", importance: 0 },
+    { id: "dec-406", createdAt: 3406, title: "【11/18追加】フレマン（フレッシュマンライブ）の開催場所（11/18幹部代）", content: "1回生に早い段階で外箱ライブを経験してもらうため、ダブルスコアで「外箱で開催する」ことに決定。内見等で適切な箱が見つからない場合は最悪「府中Flight」や「池袋BlackHole」を使用し、赤字が出た場合は部費（プール）から補填する。", importance: 0 }
+  ],
+  "cat-5": [
+    { id: "dec-505", createdAt: 3505, title: "【11/18追加】機材車に載せるもの・ヘッドアンプ持ち込み（11/18幹部代）", content: "朱函悦のリストに加え「カメラ隊のカメラ」と「マーシャルのヘッドアンプ（ダブルスコアで持ち込み決定）」を5人乗りバンに積載する。ヘッドアンプ用ケース購入（ハード4万円 vs ソフト3,000円）は他パート要望との優先度比較のため来週へ持ち越しとし、12月定例は緩衝材を巻いて代用する。", importance: 0 },
+    { id: "dec-506", createdAt: 3506, title: "【11/18追加】ライブ前後の機材保管先・レンタル回数・搬出（11/18幹部代）", content: "ライブ前後の全機材は「安部建人の家」に保管する（何かあった際の予備枠は「春日京介の家」）。機材車のレンタルは「安部建人宅↔外箱（ライブハウス）」のみとし、「スタジオ↔安部建人宅」は台車で運ぶ（春日京介宅を使う場合はレンタカー）。搬出は「6限にいるメンバー」が手伝う（搬入担当は別回で決定）。", importance: 0 }
+  ],
+  "cat-6": [
+    { id: "dec-604", createdAt: 3604, title: "【11/18追加】セクション人員再配置と設営フロー（11/18幹部代）", content: "①チェックマンはリーダーの小川美晴以外の上回生を他セクション兼任（渡会啓人は最初からPA設営に参加）とし、終了後は他セクションへ回る（岡井涼太［おかぴ］は終了後PA設営へ）。新1年生加入後は現1年生が他セクションへ異動（一部保留）。②PA卓の東そらユーゴはPA設営と兼任。③照明設営・操作およびPA卓・設営は必ず運搬を行い、最初は舞台設営に入る。舞台は終了次第、照明設営へ回る。④格納庫（学祭・新歓の東川颯希の代わり）は電ドラの前澤恵恋を兼任とする（設営時は安部建人・浦山大樹の連絡が来るまで格納庫、撤収時は仕事完了後に格納庫へ）。⑤照明設営の讃岐衣純はライブ時の照明操作と兼任。また設営終了後に森柊実が舞台・照明設営からメンバーを抜粋して最後まで照明操作を手伝う。⑥設営フロー：「①舞台←PA＆照明の操作・設営 → ②照明設営←舞台／PA設営←チェックマン男子／照明操作←舞台（森柊実抜粋）＋設営進行で前澤恵恋へ連絡 → ③照明操作←照明設営（森柊実抜粋）」。撤収の詳細は次回設営前の会議で再度確認する。", importance: 0 }
+  ]
+};
+
+const mergeNov18Tasks = (tasks) => {
+  const base = Array.isArray(tasks) ? tasks : [];
+  const existingIds = new Set(base.map((t) => t.id));
+  const missing = NOV18_NEW_TASKS.filter((t) => !existingIds.has(t.id));
+  return missing.length > 0 ? [...missing, ...base] : base;
+};
+
+const mergeNov18Decisions = (decisions) => {
+  const base = Array.isArray(decisions) ? decisions : [];
+  return base.map((cat) => {
+    const updatedCategory = NOV18_CATEGORY_UPDATES[cat.id] || cat.category;
+    const addItems = NOV18_NEW_DECISIONS[cat.id] || [];
+    const existingIds = new Set((cat.items || []).map((it) => it.id));
+    const missingItems = addItems.filter((it) => !existingIds.has(it.id));
+    return {
+      ...cat,
+      category: updatedCategory,
+      items: missingItems.length > 0 ? [...(cat.items || []), ...missingItems] : (cat.items || [])
+    };
+  });
+};
+
+INITIAL_STATE.tasks = mergeNov18Tasks(INITIAL_STATE.tasks);
+INITIAL_STATE.decisions = mergeNov18Decisions(INITIAL_STATE.decisions);
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 const formatNow = () => {
@@ -861,8 +931,8 @@ export default function App() {
       if (saved) {
         const parsed = JSON.parse(saved);
         return {
-          tasks: upgradeTasksForKizaiKonyu(parsed.tasks),
-          decisions: Array.isArray(parsed.decisions) ? parsed.decisions : INITIAL_STATE.decisions,
+          tasks: mergeNov18Tasks(upgradeTasksForKizaiKonyu(parsed.tasks)),
+          decisions: mergeNov18Decisions(Array.isArray(parsed.decisions) ? parsed.decisions : INITIAL_STATE.decisions),
           memos: parsed.memos && typeof parsed.memos === "object" ? parsed.memos : {},
           logs: Array.isArray(parsed.logs) ? parsed.logs : INITIAL_STATE.logs,
           loginLogs: Array.isArray(parsed.loginLogs) ? parsed.loginLogs : [],
@@ -991,8 +1061,8 @@ export default function App() {
         const data = snap.data();
         if (data && Array.isArray(data.tasks) && Array.isArray(data.decisions)) {
           const normalized = {
-            tasks: upgradeTasksForKizaiKonyu(data.tasks),
-            decisions: data.decisions,
+            tasks: mergeNov18Tasks(upgradeTasksForKizaiKonyu(data.tasks)),
+            decisions: mergeNov18Decisions(data.decisions),
             memos: data.memos && typeof data.memos === "object" ? data.memos : {},
             logs: Array.isArray(data.logs) ? data.logs : [],
             loginLogs: Array.isArray(data.loginLogs) ? data.loginLogs : [],
@@ -1057,9 +1127,11 @@ export default function App() {
           }
           const data = snap.data();
           if (data && Array.isArray(data.tasks) && Array.isArray(data.decisions)) {
+            const mergedTasks = mergeNov18Tasks(upgradeTasksForKizaiKonyu(data.tasks));
+            const mergedDecisions = mergeNov18Decisions(data.decisions);
             const normalized = {
-              tasks: upgradeTasksForKizaiKonyu(data.tasks),
-              decisions: data.decisions,
+              tasks: mergedTasks,
+              decisions: mergedDecisions,
               memos: data.memos && typeof data.memos === "object" ? data.memos : {},
               logs: Array.isArray(data.logs) ? data.logs : [],
               loginLogs: Array.isArray(data.loginLogs) ? data.loginLogs : [],
@@ -1067,6 +1139,9 @@ export default function App() {
             };
             setBoardState(normalized);
             localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(normalized));
+            if (mergedTasks.length !== data.tasks.length) {
+              setDoc(docRef, { ...normalized, lastModified: Date.now() }).catch(() => {});
+            }
           }
         } else {
           setDoc(docRef, INITIAL_STATE).catch(() => {});
