@@ -244,10 +244,11 @@ const INITIAL_STATE = {
   loginLogs: [],
   lastModified: 0
 };
-// === 11/18 第2回幹部代会議 追加分データ＆自動合体処理 ===
+// === 11/18(第2回)・11/25(第3回) 幹部代会議 追加分データ＆自動合体処理 ===
 const NOV18_NEW_TASKS = [
-  { id: "todo-19", createdAt: 1019, who: "滑川優斗（ドラム（パトリ））", when: "11/18会議後すぐ（来週会議まで）", what: "ベース講習（Age Factory）のドラムサポート代役が見つかるか、ドラムグループへ募集を流す。（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" },
-  { id: "todo-20", createdAt: 1020, who: "安部建人（部長）", when: "11/18会議後すぐ（来週会議まで）", what: "ベース講習のOB（うっちーさん）参加および4回生ドラムでの代役可否について、片桐さんへ連絡し話を通す。（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" },
+  // --- 11/18 第2回幹部代会議 追加分 ---
+  { id: "todo-19", createdAt: 1019, who: "滑川優斗（ドラム（パトリ））", when: "11/25会議にて解決済み【完了】", what: "ベース講習（Age Factory）のドラムサポート代役が見つかるか、ドラムグループへ募集を流す。（11/18幹部代→11/25サタケさんサポート決定で解決）", completed: true, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/25会議更新", updatedAt: "11/25" },
+  { id: "todo-20", createdAt: 1020, who: "安部建人（部長）", when: "11/25会議にて解決済み【完了】", what: "ベース講習のOB（うっちーさん）参加および4回生ドラムでの代役可否について、片桐さんへ連絡し話を通す。（11/18幹部代→11/25サタケさんサポート決定で解決）", completed: true, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/25会議更新", updatedAt: "11/25" },
   { id: "todo-21", createdAt: 1021, who: "パートリーダー（パトリ）", when: "11/18会議終了後すぐ（来週会議まで）", what: "未実施のパトリは各パートのグループLINEへ「壊れている箇所・欲しい機材」の機材要望フォームを流す（すでに流したパトリは回答を取りまとめる）。（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" },
   { id: "todo-22", createdAt: 1022, who: "幹部代全員", when: "各フォームの期限厳守", what: "配信された各種アンケート・フォームへ提出期限を守って全員回答する。次回話したいことがあれば議題募集フォームへ投稿する。（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" },
   { id: "todo-23", createdAt: 1023, who: "朱函悦（機材車）", when: "12月定例前まで", what: "マーシャルのヘッドアンプおよびカメラ隊のカメラが機材車（5人乗りバン）に積載可能か、先輩（ジャミンさん）に確認する。また12月定例用に緩衝材を準備する。（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" },
@@ -256,35 +257,60 @@ const NOV18_NEW_TASKS = [
   { id: "todo-26", createdAt: 1026, who: "ボーカル（パトリ）・ギター（パトリ）・ベース（パトリ）・ドラム（パトリ）", when: "12月定例前まで", what: "12月定例ライブのローディー表を「部を半分ずつ固定」「準備と撤収を分離」のルールで作成する（ローディー不要な人の事前確認も行う／キーボードは森柊実らで独自対応）。（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" },
   { id: "todo-27", createdAt: 1027, who: "6限に大学にいるメンバー", when: "12月定例前日", what: "12月定例ライブ前日夜等の機材搬出（スタジオ→安部建人宅へ台車で運搬）を手伝う。（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" },
   { id: "todo-28", createdAt: 1028, who: "安部建人（部長）", when: "次回会議から常時", what: "今後の会議でタイムキープをしっかり徹底する。また部員共有フォルダの共有準備を進める。（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" },
-  { id: "todo-29", createdAt: 1029, who: "幹部代全員", when: "次回（第3回）幹部代会議", what: "【次回（第3回）幹部代会議で議論・決定する持ち越し事項】\n① 2月ライブ課題（個人のバンド数上限、落選企画バンドの優先、1バンド保障、さつまりさんの件）\n② マーシャルヘッドアンプ用ケース購入（ハード4万円 vs ソフト3,000円、他パート要望との優先度比較）\n③ ベース講習OB（うっちーさん）のスタジオ立ち入り（現役代役が見つからなかった場合）および他OBの扱い\n④ 部員共有フォルダの共有、卒パ日程（3/24）最終確認\n⑤ 機材搬入（スタジオへ戻す作業）の担当、撤収ローディーの次バンド呼び出し案（必要に応じ）\n⑥ 撤収時の詳細な人員再配置フロー（次回設営前の会議までに詰める）（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" }
+  { id: "todo-29", createdAt: 1029, who: "幹部代全員", when: "次回（第3回）幹部代会議", what: "【次回（第3回）幹部代会議で議論・決定する持ち越し事項】\n① 2月ライブ課題（個人のバンド数上限、落選企画バンドの優先、1バンド保障、さつまりさんの件）\n② マーシャルヘッドアンプ用ケース購入（ハード4万円 vs ソフト3,000円、他パート要望との優先度比較）\n③ ベース講習OB（うっちーさん）のスタジオ立ち入り（現役代役が見つからなかった場合）および他OBの扱い\n④ 部員共有フォルダの共有、卒パ日程（3/24）最終確認\n⑤ 機材搬入（スタジオへ戻す作業）の担当、撤収ローディーの次バンド呼び出し案（必要に応じ）\n⑥ 撤収時の詳細な人員再配置フロー（次回設営前の会議までに詰める）（11/18幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/18会議追加", updatedAt: "11/18" },
+
+  // --- 11/25 第3回幹部代会議 追加分 ---
+  { id: "todo-30", createdAt: 1030, who: "弘田隼大（総務）・安部建人（部長）・杉原和貴（渉外）", when: "11/26(木) ※締切：12/21(月)", what: "2月ライブの募集フォームを流し、あわせて確定枠と一般抽選の棲み分け（確定枠はすべて通すが、確定バンドが多い人は一般抽選で通りにくくなる大まかな目安）をメーリスで周知する。（11/25幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/25会議追加", updatedAt: "11/25" },
+  { id: "todo-31", createdAt: 1031, who: "朱函悦（機材車）・亀谷博昭（舞台）・安部建人（部長）", when: "到着時間：12/2(水)まで ／ 搬入：12/6(日)夜", what: "① 12月定例当日の機材車到着時間を先輩（ベンジャミンさん）に確認して共有する（12/2まで）。\n② 12/6夜の搬入用に安部建人から自宅の鍵を預かり、ベンジャミンさん・亀谷博昭と運搬する（前日搬出の様子で厳しければ緊急募集）。（11/25幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/25会議追加", updatedAt: "11/25" },
+  { id: "todo-32", createdAt: 1032, who: "春日京介", when: "12/5(土) 6限・12/7(月) 朝", what: "12月定例の機材搬出（12/5 6限）および台車返却（12/7朝）の際に格納庫の鍵を開ける。（11/25幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/25会議追加", updatedAt: "11/25" },
+  { id: "todo-33", createdAt: 1033, who: "安部建人・平野春音・春日京介・亀谷博昭・杉原和貴（東小金井住み・6限空き）", when: "12/5(土)〜12/7(月)", what: "12月定例の機材運搬を行う：①12/5 6限（学スタ→安部建人宅へ搬出）、②12/6朝（安部建人宅→機材車）、③12/7朝（1限講習会練前まで／1限後空きも：安部建人宅→学スタへ搬入）。（11/25幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/25会議追加", updatedAt: "11/25" },
+  { id: "todo-34", createdAt: 1034, who: "幹部代全員", when: "12/6(日) 演者入り時点（9:00頃）", what: "12月定例当日（12/6）の演者入り時点（9:00頃）で全員集合する。（11/25幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/25会議追加", updatedAt: "11/25" },
+  { id: "todo-35", createdAt: 1035, who: "大場怜・滑川優斗", when: "12/6(日) 終演後", what: "12月定例終了後、帰宅する1回生を立川駅まで誘導して連れていく。（11/25幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/25会議追加", updatedAt: "11/25" },
+  { id: "todo-36", createdAt: 1036, who: "機材購入担当（会計・機材統括）・渡会啓人", when: "順次（12月定例は緩衝材代用）", what: "マーシャルヘッドアンプ用の高いハードケース（約4万円）の購入手配を進める。（11/25幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/25会議追加", updatedAt: "11/25" },
+  { id: "todo-37", createdAt: 1037, who: "杉原和貴（渉外）", when: "12/13(日)まで（早割期限）", what: "5月（池袋BlackHole 1day・12時間）および6月（府中Flight 2days・12時間）ライブの予約・契約手配を進める（BlackHoleの時間詳細もメール確認）。（11/25幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/25会議追加", updatedAt: "11/25" },
+  { id: "todo-38", createdAt: 1038, who: "幹部代全員（連絡担当）", when: "早急に周知（撤去期限：12/23(水)）", what: "部員全体へ「12月27日に部室大掃除を行うため、12月23日（水）までに私物を撤去すること（残置物は処分対象）」と周知する。掃除用具等が必要なら要望フォーム「その他」欄へ記入。（11/25幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/25会議追加", updatedAt: "11/25" },
+  { id: "todo-39", createdAt: 1039, who: "幹部代全員", when: "12/23(水)", what: "2月ライブの応募締切（12/21）後、12月23日（水）の会議内で出演バンド抽選＆発表・トリ投票の票数決定を行う（トリ投票はLINEフォームで1週間［仮］実施）。（11/25幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/25会議追加", updatedAt: "11/25" },
+  { id: "todo-40", createdAt: 1040, who: "小川美晴・浦山大樹・森柊実・小林秀星・弘田隼大", when: "12/27(日) 昼以降", what: "部室の大掃除を実施する（物置ラック撤去の可否も楽器庫の空きを見て確認）。（11/25幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/25会議追加", updatedAt: "11/25" },
+  { id: "todo-41", createdAt: 1041, who: "森柊実・大橋菜純", when: "12/28(月) 15:00〜", what: "2月ライブの枠決め（約60バンド・2〜3時間想定）の司会を務める。（11/25幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/25会議追加", updatedAt: "11/25" },
+  { id: "todo-42", createdAt: 1042, who: "幹部代全員", when: "次回（第4回）以降の幹部代会議", what: "【次回以降の会議へ持ち越し】① 2月ライブの正式な個人バンド数上限の決定（応募状況を見て決定）、および落選確率アップ・裏通年確率ダウンの具体的な倍率・重みづけ決定\n② 撤収時の詳細な人員フロー確認、部員共有フォルダ共有、卒パ日程（3/24）最終確認など。（11/25幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "11/25会議追加", updatedAt: "11/25" }
 ];
 
 const NOV18_CATEGORY_UPDATES = {
+  "cat-1": "■ 役職補佐・会議の役割分担と基本ルール・部室管理",
   "cat-2": "■ バンド練習枠・枠決め・ベース講習の優先練習枠とOB対応",
-  "cat-3": "■ 定例投票・12月定例ライブの運営ルール・ローディー改善",
-  "cat-4": "■ 2月・3月・卒パ・春学期（5月・6月）・フレマンの会場・日程と運営方針",
+  "cat-3": "■ 定例投票・12月定例ライブの運営ルール・搬出搬入・駅誘導",
+  "cat-4": "■ 2月・3月・卒パ・春学期（5・6・7月）・フレマンの日程・会場・抽選ルール",
   "cat-5": "■ 機材・備品の購入、修理、機材車運搬・保管ルール",
   "cat-6": "■ 学祭・生花手配・新歓SNS広報・学祭反省とセクション人員再配置"
 };
 
 const NOV18_NEW_DECISIONS = {
   "cat-1": [
-    { id: "dec-109", createdAt: 3109, title: "【11/18追加】会議タイムキープの徹底（11/18幹部代）", content: "進行兼タイムキーパーの「安部建人」は、会議が長引かないようタイムキープをしっかり徹底する。", importance: 0 }
+    { id: "dec-109", createdAt: 3109, title: "【11/18追加】会議タイムキープの徹底（11/18幹部代）", content: "進行兼タイムキーパーの「安部建人」は、会議が長引かないようタイムキープをしっかり徹底する。", importance: 0 },
+    { id: "dec-110", createdAt: 3110, title: "【11/25追加】部室大掃除の日程・メンバー・私物撤去（11/25幹部代）", content: "日程は「12月27日（日）の昼以降」、参加メンバーは「小川美晴、浦山大樹、森柊実、小林秀星、弘田隼大」の5名に決定。全体へ「12月23日（水・学校終了日）までに私物を撤去すること（残置物は処分対象）」を周知する（物置ラック撤去の可否は後日確認）。", importance: 0 }
   ],
   "cat-2": [
-    { id: "dec-204", createdAt: 3204, title: "【11/18追加】ベース講習のOB（うっちーさん）スタジオ立ち入り対応（11/18幹部代）", content: "Age Factoryのバンド合わせにOBのうっちーさんを入れるかは即決せず、まず滑川優斗がドラムグループへ募集を流すとともに安部建人から片桐さんへ連絡して現役のドラムサポート代役を探す。見つからなければ来週再度検討する。", importance: 0 }
+    { id: "dec-204", createdAt: 3204, title: "【11/18追加】ベース講習のOB（うっちーさん）スタジオ立ち入り対応（11/18幹部代）", content: "Age Factoryのバンド合わせにOBのうっちーさんを入れるかは即決せず、まず滑川優斗がドラムグループへ募集を流すとともに安部建人から片桐さんへ連絡して現役のドラムサポート代役を探す。見つからなければ来週再度検討する。", importance: 0 },
+    { id: "dec-205", createdAt: 3205, title: "【11/25更新】ベース講習のOB（うっちーさん）対応解決（11/25幹部代）", content: "Age Factoryのバンド合わせドラムについて、サタケさんがサポートで入ることになったため、OBうっちーさんのスタジオ立ち入りは検討不要（解決済み）となった。", importance: 0 }
   ],
   "cat-3": [
     { id: "dec-306", createdAt: 3306, title: "【11/18追加】12月定例ライブの出演費（11/18幹部代）", content: "箱代30万2,500円・出演41人（1バンド28人・2バンド12人・3バンド1人）の試算をもとに、「1バンド：7,500円、2バンド：8,500円、3バンド：9,000円」（収支＋1万8,500円見込み）に決定。", importance: 0 },
-    { id: "dec-307", createdAt: 3307, title: "【11/18追加】ローディー運用の改善ルール（11/18幹部代）", content: "転換押し・ローディー忘れ対策として、①ローディーを「固定する」（ダブルスコア）、②固定単位は「部をさらに半分ずつ（臨機応変）で固定」（ダブルスコア）、③「準備（設営）ローディーと撤収ローディーを分ける」ことに決定。まず12月定例で試し、反省を見て改善する。キーボードは人数が少ないため別枠とし独自に運用する。", importance: 0 }
+    { id: "dec-307", createdAt: 3307, title: "【11/18追加】ローディー運用の改善ルール（11/18幹部代）", content: "転換押し・ローディー忘れ対策として、①ローディーを「固定する」（ダブルスコア）、②固定単位は「部をさらに半分ずつ（臨機応変）で固定」（ダブルスコア）、③「準備（設営）ローディーと撤収ローディーを分ける」ことに決定。まず12月定例で試し、反省を見て改善する。キーボードは人数が少ないため別枠とし独自に運用する。", importance: 0 },
+    { id: "dec-308", createdAt: 3308, title: "【11/25追加】12月定例・当日集合と機材搬出搬入フロー（11/25幹部代）", content: "演者入り（9:00頃）の時点で幹部代全員集合。搬出搬入は「12/5(土)6限：学スタ→安部建人宅（6限空き＋東小金井住み）」「12/6(日)朝：安部建人宅→機材車（機材車担当＋東小金井住み）」「12/6(日)夜：車→安部建人宅（ベンジャミンさん・朱函悦・亀谷博昭／鍵は朱函悦預かり）」「12/7(月)朝：安部建人宅→学スタ（1限講習会練前まで・1限後空きも／東小金井住み全員）」で実施。格納庫の鍵開け（12/5搬出時・12/7台車返却時）は「春日京介」が担当。カメラ等の余り機材は一括で機材車に積載し、当日到着時間は12/2までに朱函悦が連絡。", importance: 0 },
+    { id: "dec-309", createdAt: 3309, title: "【11/25追加】12月定例・1回生の立川駅誘導と担当係（11/25幹部代）", content: "投票の結果（全員6票 vs 帰る人だけ12票のダブルスコア）により、「帰る人だけ駅まで連れていく」に決定。誘導係は「大場怜」と「滑川優斗」の2名が担当する。", importance: 0 }
   ],
   "cat-4": [
     { id: "dec-405", createdAt: 3405, title: "【11/18追加】卒業パーティー（卒パ）の日程（11/18幹部代）", content: "日程は「3月24日（水）」とする方向で合意（必要に応じ来週最終確認）。", importance: 0 },
-    { id: "dec-406", createdAt: 3406, title: "【11/18追加】フレマン（フレッシュマンライブ）の開催場所（11/18幹部代）", content: "1回生に早い段階で外箱ライブを経験してもらうため、ダブルスコアで「外箱で開催する」ことに決定。内見等で適切な箱が見つからない場合は最悪「府中Flight」や「池袋BlackHole」を使用し、赤字が出た場合は部費（プール）から補填する。", importance: 0 }
+    { id: "dec-406", createdAt: 3406, title: "【11/18追加】フレマン（フレッシュマンライブ）の開催場所（11/18幹部代）", content: "1回生に早い段階で外箱ライブを経験してもらうため、ダブルスコアで「外箱で開催する」ことに決定。内見等で適切な箱が見つからない場合は最悪「府中Flight」や「池袋BlackHole」を使用し、赤字が出た場合は部費（プール）から補填する。", importance: 0 },
+    { id: "dec-407", createdAt: 3407, title: "【11/25追加】2月ライブの募集・抽選・トリ投票・枠決め日程＆司会（11/25幹部代）", content: "募集開始＝「11月26日（木）」、締切＝「12月21日（月）」（講習会翌日）。出演バンド抽選＆会議後発表・トリ投票の票数決定＝「12月23日（水）」（投票期間は1週間［仮］）。枠決め日程＝「12月28日（月）15:00〜」、枠決め司会＝「森柊実・大橋菜純」。", importance: 0 },
+    { id: "dec-408", createdAt: 3408, title: "【11/25追加】2月ライブの抽選ルール・確定枠上限の扱い（11/25幹部代）", content: "①「1バンド保証」あり（全員賛成）、②「落選企画バンド（8月・合宿の両方落選／最大11バンド）」は確率アップ（16対3のダブルスコア）、③「1回でも当選した企画バンド（裏通年）」は当選確率を下げる（11対8／ただし病欠キャンセルは当選扱いしない）、④「確定バンドを制限数以上（例：5枠超）出した人」もすべて通す。個人バンド数上限の正式数値は固定せず、弘田隼大が11/26メーリスで大まかな目安（確定バンドが多いと一般抽選が通りにくい旨）を伝え、応募状況を見て後日決定する。", importance: 0 },
+    { id: "dec-409", createdAt: 3409, title: "【11/25更新】5月・6月ライブのレンタル時間・赤字対策（11/25幹部代）", content: "5月（池袋BlackHole 1day）・6月（府中Flight 2days）ともに「すべて12時間パック」で借りることに決定（12/13早割期限までに手配）。バンドが不足する場合は事前に告知して企画バンドを募集し箱代を回収、足りればそのまま通年バンドで実施する。", importance: 0 },
+    { id: "dec-410", createdAt: 3410, title: "【11/25追加】7月定例ライブの日程・会場（11/25幹部代）", content: "「2027年7月10日（土）・立川BABEL」で仮予約（本予約手配）完了を確認。", importance: 0 }
   ],
   "cat-5": [
     { id: "dec-505", createdAt: 3505, title: "【11/18追加】機材車に載せるもの・ヘッドアンプ持ち込み（11/18幹部代）", content: "朱函悦のリストに加え「カメラ隊のカメラ」と「マーシャルのヘッドアンプ（ダブルスコアで持ち込み決定）」を5人乗りバンに積載する。ヘッドアンプ用ケース購入（ハード4万円 vs ソフト3,000円）は他パート要望との優先度比較のため来週へ持ち越しとし、12月定例は緩衝材を巻いて代用する。", importance: 0 },
-    { id: "dec-506", createdAt: 3506, title: "【11/18追加】ライブ前後の機材保管先・レンタル回数・搬出（11/18幹部代）", content: "ライブ前後の全機材は「安部建人の家」に保管する（何かあった際の予備枠は「春日京介の家」）。機材車のレンタルは「安部建人宅↔外箱（ライブハウス）」のみとし、「スタジオ↔安部建人宅」は台車で運ぶ（春日京介宅を使う場合はレンタカー）。搬出は「6限にいるメンバー」が手伝う（搬入担当は別回で決定）。", importance: 0 }
+    { id: "dec-506", createdAt: 3506, title: "【11/18追加】ライブ前後の機材保管先・レンタル回数・搬出（11/18幹部代）", content: "ライブ前後の全機材は「安部建人の家」に保管する（何かあった際の予備枠は「春日京介の家」）。機材車のレンタルは「安部建人宅↔外箱（ライブハウス）」のみとし、「スタジオ↔安部建人宅」は台車で運ぶ（春日京介宅を使う場合はレンタカー）。搬出は「6限にいるメンバー」が手伝う（搬入担当は別回で決定）。", importance: 0 },
+    { id: "dec-507", createdAt: 3507, title: "【11/25追加】マーシャルヘッドアンプ用ケース購入と新PAシート運用（11/25幹部代）", content: "マーシャルヘッドアンプ用ケースは「高いハードケース（約4万円）を購入する」ことに決定（12月定例は緩衝材代用）。学内ライブ用PAシート（ドラムDI記載等）は作り直した形式で今回運用して様子を見る。", importance: 0 }
   ],
   "cat-6": [
     { id: "dec-604", createdAt: 3604, title: "【11/18追加】セクション人員再配置と設営フロー（11/18幹部代）", content: "①チェックマンはリーダーの小川美晴以外の上回生を他セクション兼任（渡会啓人は最初からPA設営に参加）とし、終了後は他セクションへ回る（岡井涼太［おかぴ］は終了後PA設営へ）。新1年生加入後は現1年生が他セクションへ異動（一部保留）。②PA卓の東そらユーゴはPA設営と兼任。③照明設営・操作およびPA卓・設営は必ず運搬を行い、最初は舞台設営に入る。舞台は終了次第、照明設営へ回る。④格納庫（学祭・新歓の東川颯希の代わり）は電ドラの前澤恵恋を兼任とする（設営時は安部建人・浦山大樹の連絡が来るまで格納庫、撤収時は仕事完了後に格納庫へ）。⑤照明設営の讃岐衣純はライブ時の照明操作と兼任。また設営終了後に森柊実が舞台・照明設営からメンバーを抜粋して最後まで照明操作を手伝う。⑥設営フロー：「①舞台←PA＆照明の操作・設営 → ②照明設営←舞台／PA設営←チェックマン男子／照明操作←舞台（森柊実抜粋）＋設営進行で前澤恵恋へ連絡 → ③照明操作←照明設営（森柊実抜粋）」。撤収の詳細は次回設営前の会議で再度確認する。", importance: 0 }
@@ -293,9 +319,16 @@ const NOV18_NEW_DECISIONS = {
 
 const mergeNov18Tasks = (tasks) => {
   const base = Array.isArray(tasks) ? tasks : [];
-  const existingIds = new Set(base.map((t) => t.id));
+  // 11/25会議で解決済みとなったドラムサポート募集(todo-19)・片桐さん連絡(todo-20)を完了へ自動更新
+  const updatedBase = base.map((t) => {
+    if ((t.id === "todo-19" || t.id === "todo-20") && !t.completed) {
+      return { ...t, completed: true, when: "11/25会議にて解決済み【完了】", updatedBy: "11/25会議更新", updatedAt: "11/25" };
+    }
+    return t;
+  });
+  const existingIds = new Set(updatedBase.map((t) => t.id));
   const missing = NOV18_NEW_TASKS.filter((t) => !existingIds.has(t.id));
-  return missing.length > 0 ? [...missing, ...base] : base;
+  return missing.length > 0 ? [...missing, ...updatedBase] : updatedBase;
 };
 
 const mergeNov18Decisions = (decisions) => {
