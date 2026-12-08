@@ -348,6 +348,79 @@ const mergeNov18Decisions = (decisions) => {
 
 INITIAL_STATE.tasks = mergeNov18Tasks(INITIAL_STATE.tasks);
 INITIAL_STATE.decisions = mergeNov18Decisions(INITIAL_STATE.decisions);
+// === 12/2(第4回) 幹部代会議 追加分データ＆自動合体処理（既存進捗は保持） ===
+const DEC2_NEW_TASKS = [
+  { id: "todo-43", createdAt: 1043, who: "溝上萌乃佳（庶務）", when: "12/6(日) 12月定例当日まで（前日まで目安）", what: "12月定例ライブのドリチケ代回収シフトを作成する（前任のあやさん等にも運用確認）。（12/2幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/2会議追加", updatedAt: "12/02" },
+  { id: "todo-44", createdAt: 1044, who: "大橋菜純（文連）", when: "12/6(日) 12月定例前まで", what: "12月定例ライブのタイムキーパーシフトを作成する。（12/2幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/2会議追加", updatedAt: "12/02" },
+  { id: "todo-45", createdAt: 1045, who: "朱函悦（機材車）", when: "12/5(土) 前日搬出まで", what: "①ゴミ袋の在庫確認、②配信袋にブルーシートが入っているか確認（なければ前日に格納庫から出し機材車へ）、③お立ち台2個・マーシャルを追記した積載リスト共有、④12/6夜の運搬用に安部建人宅の鍵を預かる。（12/2幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/2会議追加", updatedAt: "12/02" },
+  { id: "todo-46", createdAt: 1046, who: "安部建人（部長）", when: "12/5(土) 前日まで ／ ラックは近いうちに", what: "12月定例前日にタイムキーパー用ラミネート紙を忘れずに回収し、届いたピックホルダーと合わせて機材車へ積載する。また部室ラックの件で生活課へ確認する。（12/2幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/2会議追加", updatedAt: "12/02" },
+  { id: "todo-47", createdAt: 1047, who: "小川美晴（卒パ）", when: "12/6(日) 12月定例当日", what: "人数分の卒アルカード切りを仕上げ、12月定例当日に配布する（欠席者分は部室へ設置し、定例後にメーリス配信）。（12/2幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/2会議追加", updatedAt: "12/02" },
+  { id: "todo-48", createdAt: 1048, who: "春日京介・朱函悦・亀谷博昭・安部建人・平野春音・杉原和貴（東小金井住み・6限空き）", when: "12/5(土)〜12/7(月)", what: "12月定例の搬入搬出を実施：①12/5 6限搬出（春日京介が格納庫開錠）、②12/6 7:30 安部建人宅集合（来れない人は連絡）、③幹部代全員9:00箱集合、④12/6夜搬入（朱函悦・亀谷博昭・ベンジャミンさん）、⑤12/7朝搬入（東小金井住み・春日京介開錠）。（12/2幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/2会議追加", updatedAt: "12/02" },
+  { id: "todo-49", createdAt: 1049, who: "幹部代全員（まさみさん共有担当）", when: "抽選：12/23(水) ／ 投票〆：12/25(金) ／ 連絡：12/28(月)頃", what: "2月ライブの抽選（12/23）後、同日夜にトリ投票フォームを流して12/25締切（1人3票・全バンド対象）。各バンドへ確認後、12/28頃にまさみさんへ確定連絡を行う。（12/2幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/2会議追加", updatedAt: "12/02" },
+  { id: "todo-50", createdAt: 1050, who: "幹文連・杉原和貴（渉外）", when: "配信：12/24(木) ／ 締切：1/23(土)", what: "3月ライブの出演フォームを12/24に流し（締切1/23）、2/6(土)15:00〜の枠決め（仮）について卒コン・復活ライブ担当（4回生）と調整する。（12/2幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/2会議追加", updatedAt: "12/02" },
+  { id: "todo-51", createdAt: 1051, who: "小林秀星（副部長）・幹部代全員", when: "配信：12/31(木) ／ 締切：1/16(土)", what: "来年度の希望枠数を把握するための「枠数調査アンケート」を12/31に配信し、1/16に締め切る。（12/2幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/2会議追加", updatedAt: "12/02" },
+  { id: "todo-52", createdAt: 1052, who: "亀谷博昭・朱函悦・小林秀星・大橋菜純", when: "新歓時期に向けて順次", what: "新歓用の「演奏してみた動画（2バンド進行中）」および「部活紹介動画（設営・裏方等）」の撮影・編集を進める。（12/2幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/2会議追加", updatedAt: "12/02" },
+  { id: "todo-53", createdAt: 1053, who: "春日京介・大橋菜純（文連）", when: "新歓準備前まで", what: "新歓パンフレット配布や部室ドアへのQR・ポスター掲示の規定について、企画・生活課へ事前確認し許可の証拠を残す。（12/2幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/2会議追加", updatedAt: "12/02" },
+  { id: "todo-54", createdAt: 1054, who: "幹部代全員（新歓担当）", when: "次回以降の会議で継続検討", what: "全回生へ「入部した理由アンケート」を実施する。またパンフレット詳細・新歓特設サイト・Instagram定期投稿・楽器体験会対策・4月対面イベント案を具体化する。（12/2幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/2会議追加", updatedAt: "12/02" }
+];
+
+const DEC2_CATEGORY_UPDATES = {
+  "cat-1": "■ 役職補佐・会議の役割分担と基本ルール・今後の会議日程・部室管理",
+  "cat-2": "■ バンド練習枠・来年度通年枠数（仮案）・ベース講習の優先練習枠とOB対応",
+  "cat-3": "■ 定例投票・12月定例ライブの運営ルール・最終確認・卒アルカード",
+  "cat-4": "■ 1月・2月・3月・卒パ・春学期（5・6・7月）・フレマンの日程・会場・ルール",
+  "cat-5": "■ 機材・備品の購入、修理、機材車運搬・保管ルール",
+  "cat-6": "■ 学祭・生花手配・学祭反省と人員再配置・新歓SNS＆広報方針"
+};
+
+const DEC2_NEW_DECISIONS = {
+  "cat-1": [
+    { id: "dec-111", createdAt: 3111, title: "【12/2追加】年末年始の会議日程（12/2幹部代）", content: "2026年ラスト会議は「12月23日（水）」（12/30は休み）、2027年初回会議は「1月13日（水）」（1/6は休み）とする（1・2月は大学会議室が使えないためオンライン開催の見込み）。", importance: 0 }
+  ],
+  "cat-2": [
+    { id: "dec-206", createdAt: 3206, title: "【12/2追加】来年度の通年バンド枠数（仮案）と枠数調査（12/2幹部代）", content: "来年度はドラムが激減する（現役計13名：新4年6・新3年5・新2年2）ため、小林秀星提案の仮案をベースとする。全パート均一（ボーカル含む）で「4回生3枠・3回生3枠・2回生3枠・1回生2枠」（キーボードはおそらく上限なし）とし、ドラムのみ新入生の総入部数に応じて「30人以上：3・3・3・2」「21〜30人：4・3・3・2」「20人以下：4・4・3・2」へ調整する（実稼働56〜60バンド見込み）。新入生の人数確定時点で公表する方針とし、まず「12月31日（木）〜1月16日（土）」で枠数調査アンケートを実施する。", importance: 0 }
+  ],
+  "cat-3": [
+    { id: "dec-310", createdAt: 3310, title: "【12/2更新】12月定例・最終確認（シフト・集合・搬出搬入・積載物）（12/2幹部代）", content: "差し入れシフトは作らず（ローディーを見て係の人が対応）、ドリチケ代回収シフトは「溝上萌乃佳」、タイムキーパーシフトは「大橋菜純」が作成。当日は7:30に機材車担当・東小金井住みが安部建人宅集合（9:00箱着予定）、幹部代全員は9:00集合。前日12/5 6限搬出・翌日12/7朝搬入時は「春日京介」が格納庫の鍵を開け、12/6夜の運搬は「朱函悦・亀谷博昭・ベンジャミンさん」が担当（鍵は朱函悦預かり）。お立ち台2個・ブルーシート（文連管理）・ピックホルダー・TK用ラミネート紙・カメラ等余り機材を一括で機材車に積み、ゴミ袋在庫は朱函悦が確認する。", importance: 0 },
+    { id: "dec-311", createdAt: 3311, title: "【12/2追加】卒アルカードの配布・欠席者対応（12/2幹部代）", content: "「小川美晴」が作成した卒アルカードを12月定例当日に配布する。欠席者分は部室に置いて各自回収してもらい、12月定例後にメーリスを流す。", importance: 0 }
+  ],
+  "cat-4": [
+    { id: "dec-411", createdAt: 3411, title: "【12/2追加】1月スリーピースライブ（1スタライブ）の承認（12/2幹部代）", content: "上回生（りゅうきさん等）主導の1月スリーピースライブ（1月7日［木］本番・設営撤収同日／予定：12/3募集開始・12/13締切・12/14発表・12/17枠決め［検討中］／3人組・サポート＆同期禁止・15分）について、ダブルスコアで「開催してよい」「学スタを使用してよい」と承認した。", importance: 0 },
+    { id: "dec-412", createdAt: 3412, title: "【12/2更新】2月ライブのトリ投票ルール・日程（12/2幹部代）", content: "トリ投票は「確定枠に関係なく全バンドから選出（15対2のダブルスコア）」「1人3票（12対5のダブルスコア）」とし、12/23抽選後〜12/25締切（各バンド確認後、12/28頃にまさみさんへ共有）。枠決めは12/28（月）15:00〜（司会：森柊実・大橋菜純）。", importance: 0 },
+    { id: "dec-413", createdAt: 3413, title: "【12/2更新】3月ライブのトリ投票・募集＆枠決め日程（12/2幹部代）", content: "3月ライブ（3/6・3/7 府中Flight）のトリ投票は「1人2票（15票のダブルスコア）」、出演フォームは「12月24日（木）配信〜1月23日（土）締切」、枠決めは卒コン・復活ライブと合同開催も見込み「2月6日（土）15:00〜（仮）」に決定。", importance: 0 }
+  ],
+  "cat-5": [
+    { id: "dec-508", createdAt: 3508, title: "【12/2更新】機材車積載物の追加確認（お立ち台・ブルーシート・ピックホルダー・TK紙）（12/2幹部代）", content: "機材車（5人乗りバン）に「お立ち台2個」「ブルーシート（文連管理）」「届いたピックホルダー」「TK用ラミネート紙」も一括で積載する（朱函悦が積載リストに追記共有し、ゴミ袋在庫も確認）。", importance: 0 }
+  ],
+  "cat-6": [
+    { id: "dec-605", createdAt: 3605, title: "【12/2更新】新歓・SNS広報・動画編集体制・Zoom廃止方針（12/2幹部代）", content: "①「Zoom新歓は完全廃止」とし、対面中心の新歓活動（部室改善・声掛け徹底）を行う。②SNS（Instagram・X・YouTube・HP）を活性化：「演奏してみた動画（2バンド進行中）」および「部活紹介動画（設営・撤収・PA・照明・転換等）」を「亀谷博昭、朱函悦、小林秀星、大橋菜純」の4名で編集・公開。外部向けの新歓特設サイト作成やInstagramでの毎ライブ写真投稿・活動報告を推進する。③「これ1枚でウエスタンがわかる」紙媒体パンフレット＆部室ドアQRコードを作成予定（配布・掲示規定は文連が企画・生活課へ事前確認し許可の証拠を残す）。④全回生へ「入部した理由アンケート」を流す予定。新歓時の勉学に関する不適切な発言は控える。楽器体験会のドラム騒音対策や4月の対面パーティー・簡易学スタライブ案は継続検討。", importance: 0 }
+  ]
+};
+
+const mergeDec2Tasks = (tasks) => {
+  const base = Array.isArray(tasks) ? tasks : [];
+  const existingIds = new Set(base.map((t) => t.id));
+  const missing = DEC2_NEW_TASKS.filter((t) => !existingIds.has(t.id));
+  return missing.length > 0 ? [...missing, ...base] : base;
+};
+
+const mergeDec2Decisions = (decisions) => {
+  const base = Array.isArray(decisions) ? decisions : [];
+  return base.map((cat) => {
+    const updatedCategory = DEC2_CATEGORY_UPDATES[cat.id] || cat.category;
+    const addItems = DEC2_NEW_DECISIONS[cat.id] || [];
+    const existingIds = new Set((cat.items || []).map((it) => it.id));
+    const missingItems = addItems.filter((it) => !existingIds.has(it.id));
+    return {
+      ...cat,
+      category: updatedCategory,
+      items: missingItems.length > 0 ? [...(cat.items || []), ...missingItems] : (cat.items || [])
+    };
+  });
+};
+
+INITIAL_STATE.tasks = mergeDec2Tasks(INITIAL_STATE.tasks);
+INITIAL_STATE.decisions = mergeDec2Decisions(INITIAL_STATE.decisions);
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 const formatNow = () => {
@@ -1094,8 +1167,8 @@ export default function App() {
         const data = snap.data();
         if (data && Array.isArray(data.tasks) && Array.isArray(data.decisions)) {
           const normalized = {
-            tasks: mergeNov18Tasks(upgradeTasksForKizaiKonyu(data.tasks)),
-            decisions: mergeNov18Decisions(data.decisions),
+            tasks: mergeDec2Tasks(mergeNov18Tasks(upgradeTasksForKizaiKonyu(data.tasks))),
+            decisions: mergeDec2Decisions(mergeNov18Decisions(data.decisions)),
             memos: data.memos && typeof data.memos === "object" ? data.memos : {},
             logs: Array.isArray(data.logs) ? data.logs : [],
             loginLogs: Array.isArray(data.loginLogs) ? data.loginLogs : [],
@@ -1160,8 +1233,8 @@ export default function App() {
           }
           const data = snap.data();
           if (data && Array.isArray(data.tasks) && Array.isArray(data.decisions)) {
-            const mergedTasks = mergeNov18Tasks(upgradeTasksForKizaiKonyu(data.tasks));
-            const mergedDecisions = mergeNov18Decisions(data.decisions);
+           const mergedTasks = mergeDec2Tasks(mergeNov18Tasks(upgradeTasksForKizaiKonyu(data.tasks)));
+            const mergedDecisions = mergeDec2Decisions(mergeNov18Decisions(data.decisions));
             const normalized = {
               tasks: mergedTasks,
               decisions: mergedDecisions,
