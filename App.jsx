@@ -421,6 +421,65 @@ const mergeDec2Decisions = (decisions) => {
 
 INITIAL_STATE.tasks = mergeDec2Tasks(INITIAL_STATE.tasks);
 INITIAL_STATE.decisions = mergeDec2Decisions(INITIAL_STATE.decisions);
+// === 12/9(第5回) 幹部代会議 追加分データ＆自動合体処理（既存進捗は保持） ===
+const DEC9_NEW_TASKS = [
+  { id: "todo-55", createdAt: 1055, who: "朱函悦（機材車）", when: "忘れ物：12/10(木) ／ その他：次回ライブまで", what: "① 12月定例の忘れ物を広げて写真を撮り全体へ流す（12/10）。\n② 持ち物PDFへ「タイムキーパーの紙」「ペンが入った木箱」「配信（録音）用マイク」を追記する。\n③ 次回から「忘れ物袋」を用意し、取っ手が取れた配信の袋も新調する。（12/9幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/9会議追加", updatedAt: "12/09" },
+  { id: "todo-56", createdAt: 1056, who: "平野春音（会計・機材購入担当）", when: "順次", what: "① ベース返し（EV・約5万円）を購入する。\n② いおさんの12月定例出演費（7,500円）を徴収する。（12/9幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/9会議追加", updatedAt: "12/09" },
+  { id: "todo-57", createdAt: 1057, who: "渡会啓人（ギター（パトリ））・平野春音（会計・機材購入担当）", when: "早急に", what: "① マーシャルヘッドアンプ用ケースを選んで会計（平野春音）へ報告する。\n② 2スタ・マーシャル修理部品を購入（領収書宛名：法政大学ウエスタンプレイボーイズ）し、こたさんへ渡して修理依頼する。（12/9幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/9会議追加", updatedAt: "12/09" },
+  { id: "todo-58", createdAt: 1058, who: "浦山大樹（機材統括・機材購入担当）・平野春音（会計・機材購入担当）", when: "早急に", what: "大蛇・照明＆PAコード類整理用の箱を選定し、平野春音へ購入依頼を送る。（12/9幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/9会議追加", updatedAt: "12/09" },
+  { id: "todo-59", createdAt: 1059, who: "大場怜（照明（設営））", when: "早急に", what: "未完了のToDo（暗幕用の透明安全ピン購入・送付など）を進める。（12/9幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/9会議追加", updatedAt: "12/09" },
+  { id: "todo-60", createdAt: 1060, who: "杉原和貴（渉外）", when: "5月契約：年内 ／ その他：順次", what: "① 立川BABELへ酒類持ち込み・ウエスタン特例（ドリチケ80枚＋バーカン開け）およびゴミ持ち帰りについて確認する。\n② 5月ライブ（池袋BlackHole）の契約を年内に行う。\n③ フレマンの府中Flight（7時間無料特典活用）の手配を進める。（12/9幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/9会議追加", updatedAt: "12/09" },
+  { id: "todo-61", createdAt: 1061, who: "安部建人（部長）", when: "順次 ／ 次回ライブ前まで", what: "① 立川BABEL入口付近でのたむろ禁止をメールで注意喚起する。\n② 譜面台等の機材位置を浦山大樹へ伝える。\n③ 卒コンでBABELの上手入り・下手はけ動線を試せるか手羽さんへお願いする。\n④ 今後のライブではメガホン（小林秀星から借用）で注意事項を喋り、前説のたびに「幹部代以外Wi-Fiオフ」「ピックホルダー共有」を徹底する。（12/9幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/9会議追加", updatedAt: "12/09" },
+  { id: "todo-62", createdAt: 1062, who: "弘田隼大（総務）", when: "次回ライブから常時", what: "① 遅刻欠席確認グループおよび時間管理用グループ（部員全員）の整備・運用。\n② 今後のライブでは前日・当日の2回、遅刻欠席者一覧をメール等で流し、当日連絡も即共有する。（12/9幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/9会議追加", updatedAt: "12/09" },
+  { id: "todo-63", createdAt: 1063, who: "PA（設営）・PA（卓）・パートリーダー（パトリ）", when: "講習会・次回ライブまで", what: "① 転換・サウンドチェックの流れとPAとのやり取りをまとめた資料（画像等）を作成し、講習会でパトリ・PA担当が実演して1回生等へ伝える。\n② ローディー欠席時はパトリにも連絡させ、パトリが代わりの手配・穴埋めを行う。（12/9幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/9会議追加", updatedAt: "12/09" },
+  { id: "todo-64", createdAt: 1064, who: "小林秀星（副部長）", when: "12/23(水)まで ／ 早急に", what: "① 3月ライブの出演フォームを早めに前倒しで作成する。\n② 2月ライブ企画の確率抽選ツールを12/23抽選までに作成する。（12/9幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/9会議追加", updatedAt: "12/09" },
+  { id: "todo-65", createdAt: 1065, who: "幹部代全員", when: "次回以降の会議", what: "【12/9会議からの継続・検討事項】\n① 2月ライブは機材車を出さない方向のため、手持ち運搬担当を後日決定する。\n② 3月ライブのトリおよび2月ライブの1バンド保証は口外厳禁を徹底する。\n③ 次回（4月以降）の機材車はサイズアップを検討する。（12/9幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/9会議追加", updatedAt: "12/09" }
+];
+
+const DEC9_CATEGORY_UPDATES = {
+  "cat-3": "■ 定例投票・12月定例ライブ総括と外箱ライブ共通の改善ルール"
+};
+
+const DEC9_NEW_DECISIONS = {
+  "cat-1": [
+    { id: "dec-112", createdAt: 3112, title: "【12/9追加】口外厳禁事項の徹底（12/9幹部代）", content: "「3月ライブのトリ」および「2月ライブの1バンド保証（昨年・今年分含む）」は外部へ口外厳禁とする。", importance: 0 }
+  ],
+  "cat-3": [
+    { id: "dec-312", createdAt: 3312, title: "【12/9更新】12月定例最終収支・出演キャンセル期限と対応（12/9幹部代）", content: "12月定例ライブの最終収支は＋1万5,350円（箱代30万2,500円、回収32万1,000円、ドリチケ余り9枚−3,150円）。いおさんの出演費（7,500円）は徴収する。また12/9反省を受け、今後の出演キャンセル判断期限は「当日朝8:00」とし、キャンセル時は「代わりのバンドは出さずに休憩を長くしてTTを巻く（空白を詰める）」方針に変更した。", importance: 0 },
+    { id: "dec-313", createdAt: 3313, title: "【12/9追加】12月定例反省を受けたライブ運営・連絡の改善ルール（12/9幹部代）", content: "①タイムキーパー：今後も「5分以内の押しならTTのまま転換・進行、それ以上なら押した時間分伸ばす」とし、幹部代が押しに気づいた時点で声掛け徹底。\n②時間管理グループに部員全員を入れ、休憩後等も毎回連絡を流す。\n③遅刻欠席確認グループに幹部代全員を入れ、弘田隼大が前日・当日の2回一覧を共有。ローディー欠席時はパトリにも連絡させ、パトリが穴埋めする。\n④受付担当はお金・チケットを置いたまま離席せず、必ず持って（または幹部代へ託して）管理する。\n⑤幹部代以外のWi-Fi接続禁止を前説で毎回周知する。安部建人はメガホン（小林秀星借用）で注意事項を喋る。\n⑥転換・サウンドチェックの流れ（PAとのやり取り）はPA担当が資料を作成し、講習会でパトリ・PA担当が実演して教える。\n⑦立川BABEL開催のライブは「1回生を全員一律で帰らせる」（11/25の帰る人だけ案から更新）。\n⑧前日搬出は20:30開始を全体周知し、翌日搬入（安部建人宅206号室→学スタ）は指名制等で人員を確保する。", importance: 0 }
+  ],
+  "cat-4": [
+    { id: "dec-414", createdAt: 3414, title: "【12/9更新】2月ライブ機材車方針・トリ共有不要・5〜7月＆フレマン会場状況（12/9幹部代）", content: "①2月ライブは「機材車を出さない方向」で調整し、手持ち運搬担当を後日決定する（まさみさんへの2月トリ共有は不要となった）。\n②6月ライブ（府中Flight 2days）は契約完了、5月ライブ（池袋BlackHole 1day）は仮押さえ済み（年内契約予定）。\n③7月定例は「2027年7月10日（土）・立川BABEL」で仮予約完了だが、10月ライブや今後の定例でBABEL以外の箱を探す案も検討対象とする。\n④フレマン（フレッシュマンライブ）は府中Flightのポイント特典（7時間無料）を活用して赤字を抑えるため「府中Flight（予定）」とする方向で進める。", importance: 0 }
+  ],
+  "cat-5": [
+    { id: "dec-509", createdAt: 3509, title: "【12/9更新】ベース返し購入承認・忘れ物袋新調・機材車サイズアップ＆持ち物追記（12/9幹部代）", content: "①ベース返し（EV・約5万円）の購入を承認（平野春音が購入）。\n②次回から「忘れ物袋」を用意し、取っ手が取れた配信の袋も新調する。\n③お立ち台3つだと車内がパンパンで入らないため、次回（4月以降）の機材車はサイズを大きくする（10分＋100円、往復＋2,400円程度）。\n④持ち物リスト（PDF）へ「タイムキーパーの紙」「ペンが入った木箱」「配信（録音）用マイク」を追記して忘れ物を防ぐ。保管先は安部建人宅（206号室）。", importance: 0 }
+  ]
+};
+
+const mergeDec9Tasks = (tasks) => {
+  const base = Array.isArray(tasks) ? tasks : [];
+  const existingIds = new Set(base.map((t) => t.id));
+  const missing = DEC9_NEW_TASKS.filter((t) => !existingIds.has(t.id));
+  return missing.length > 0 ? [...missing, ...base] : base;
+};
+
+const mergeDec9Decisions = (decisions) => {
+  const base = Array.isArray(decisions) ? decisions : [];
+  return base.map((cat) => {
+    const updatedCategory = DEC9_CATEGORY_UPDATES[cat.id] || cat.category;
+    const addItems = DEC9_NEW_DECISIONS[cat.id] || [];
+    const existingIds = new Set((cat.items || []).map((it) => it.id));
+    const missingItems = addItems.filter((it) => !existingIds.has(it.id));
+    return {
+      ...cat,
+      category: updatedCategory,
+      items: missingItems.length > 0 ? [...(cat.items || []), ...missingItems] : (cat.items || [])
+    };
+  });
+};
+
+INITIAL_STATE.tasks = mergeDec9Tasks(INITIAL_STATE.tasks);
+INITIAL_STATE.decisions = mergeDec9Decisions(INITIAL_STATE.decisions);
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 const formatNow = () => {
@@ -1037,8 +1096,8 @@ export default function App() {
       if (saved) {
         const parsed = JSON.parse(saved);
         return {
-          tasks: mergeNov18Tasks(upgradeTasksForKizaiKonyu(parsed.tasks)),
-          decisions: mergeNov18Decisions(Array.isArray(parsed.decisions) ? parsed.decisions : INITIAL_STATE.decisions),
+         tasks: mergeDec9Tasks(mergeDec2Tasks(mergeNov18Tasks(upgradeTasksForKizaiKonyu(parsed.tasks)))),
+          decisions: mergeDec9Decisions(mergeDec2Decisions(mergeNov18Decisions(Array.isArray(parsed.decisions) ? parsed.decisions : INITIAL_STATE.decisions))),
           memos: parsed.memos && typeof parsed.memos === "object" ? parsed.memos : {},
           logs: Array.isArray(parsed.logs) ? parsed.logs : INITIAL_STATE.logs,
           loginLogs: Array.isArray(parsed.loginLogs) ? parsed.loginLogs : [],
@@ -1167,8 +1226,8 @@ export default function App() {
         const data = snap.data();
         if (data && Array.isArray(data.tasks) && Array.isArray(data.decisions)) {
           const normalized = {
-            tasks: mergeDec2Tasks(mergeNov18Tasks(upgradeTasksForKizaiKonyu(data.tasks))),
-            decisions: mergeDec2Decisions(mergeNov18Decisions(data.decisions)),
+tasks: mergeDec9Tasks(mergeDec2Tasks(mergeNov18Tasks(upgradeTasksForKizaiKonyu(data.tasks)))),
+            decisions: mergeDec9Decisions(mergeDec2Decisions(mergeNov18Decisions(data.decisions))),
             memos: data.memos && typeof data.memos === "object" ? data.memos : {},
             logs: Array.isArray(data.logs) ? data.logs : [],
             loginLogs: Array.isArray(data.loginLogs) ? data.loginLogs : [],
@@ -1233,8 +1292,8 @@ export default function App() {
           }
           const data = snap.data();
           if (data && Array.isArray(data.tasks) && Array.isArray(data.decisions)) {
-           const mergedTasks = mergeDec2Tasks(mergeNov18Tasks(upgradeTasksForKizaiKonyu(data.tasks)));
-            const mergedDecisions = mergeDec2Decisions(mergeNov18Decisions(data.decisions));
+          const mergedTasks = mergeDec9Tasks(mergeDec2Tasks(mergeNov18Tasks(upgradeTasksForKizaiKonyu(data.tasks))));
+            const mergedDecisions = mergeDec9Decisions(mergeDec2Decisions(mergeNov18Decisions(data.decisions)));
             const normalized = {
               tasks: mergedTasks,
               decisions: mergedDecisions,
