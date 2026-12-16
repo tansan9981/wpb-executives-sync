@@ -786,14 +786,32 @@ function ImportanceBadge({ importance }) {
   );
 }
 
-// --- カレンダー日付選択コンポーネント ---
+// --- カレンダー日付選択コンポーネント（日曜始まり・月曜始まり切替対応） ---
 function CalendarSelector({ selectedDates, onToggleDate, onClearDates }) {
   const today = new Date();
   const [viewYear, setViewYear] = useState(today.getFullYear());
   const [viewMonth, setViewMonth] = useState(today.getMonth());
+  const [startOnMonday, setStartOnMonday] = useState(() => {
+    try {
+      return localStorage.getItem("wpb_calendar_week_start") === "mon";
+    } catch (e) {
+      return false;
+    }
+  });
+
+  const handleSetWeekStart = (isMon) => {
+    setStartOnMonday(isMon);
+    try {
+      localStorage.setItem("wpb_calendar_week_start", isMon ? "mon" : "sun");
+    } catch (e) {}
+  };
 
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-  const firstDayOfWeek = new Date(viewYear, viewMonth, 1).getDay();
+  const rawFirstDay = new Date(viewYear, viewMonth, 1).getDay();
+  const leadingEmptyCount = startOnMonday ? (rawFirstDay + 6) % 7 : rawFirstDay;
+  const displayWeekdays = startOnMonday
+    ? ["月", "火", "水", "木", "金", "土", "日"]
+    : ["日", "月", "火", "水", "木", "金", "土"];
 
   const prevMonth = () => {
     if (viewMonth === 0) {
@@ -814,16 +832,47 @@ function CalendarSelector({ selectedDates, onToggleDate, onClearDates }) {
   };
 
   const cells = [];
-  for (let i = 0; i < firstDayOfWeek; i++) cells.push(null);
+  for (let i = 0; i < leadingEmptyCount; i++) cells.push(null);
   for (let d = 1; d <= daysInMonth; d++) {
     const mm = String(viewMonth + 1).padStart(2, "0");
     const dd = String(d).padStart(2, "0");
-    cells.push({ day: d, iso: `${viewYear}-${mm}-${dd}` });
+    const dow = new Date(viewYear, viewMonth, d).getDay();
+    cells.push({ day: d, iso: `${viewYear}-${mm}-${dd}`, dow });
   }
 
   return (
-    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3">
-      <div className="flex items-center justify-between mb-2">
+    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+      {/* 先頭曜日（日曜始まり / 月曜始まり）切り替えバー */}
+      <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200/80">
+        <span className="text-[11px] font-bold text-slate-500">先頭曜日:</span>
+        <div className="inline-flex bg-slate-200/80 p-0.5 rounded-lg">
+          <button
+            type="button"
+            onClick={() => handleSetWeekStart(false)}
+            className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition ${
+              !startOnMonday
+                ? "bg-white text-indigo-700 shadow-2xs"
+                : "text-slate-600 hover:text-slate-800"
+            }`}
+          >
+            日曜始まり
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSetWeekStart(true)}
+            className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition ${
+              startOnMonday
+                ? "bg-white text-indigo-700 shadow-2xs"
+                : "text-slate-600 hover:text-slate-800"
+            }`}
+          >
+            月曜始まり
+          </button>
+        </div>
+      </div>
+
+      {/* 年月ナビゲーション */}
+      <div className="flex items-center justify-between">
         <button type="button" onClick={prevMonth} className="p-1.5 hover:bg-white rounded-lg text-slate-600">
           <ChevronLeft size={16} />
         </button>
@@ -834,22 +883,32 @@ function CalendarSelector({ selectedDates, onToggleDate, onClearDates }) {
           <ChevronRight size={16} />
         </button>
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 mb-1">
-        {WEEKDAYS.map((w, i) => (
-          <div key={w} className={i === 0 ? "text-red-500" : i === 6 ? "text-blue-500" : ""}>{w}</div>
+
+      {/* 曜日ヘッダー */}
+      <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400">
+        {displayWeekdays.map((w) => (
+          <div key={w} className={w === "日" ? "text-red-500" : w === "土" ? "text-blue-500" : ""}>
+            {w}
+          </div>
         ))}
       </div>
+
+      {/* 日付マス */}
       <div className="grid grid-cols-7 gap-1">
         {cells.map((cell, idx) => {
           if (!cell) return <div key={`empty-${idx}`} className="h-8" />;
           const isSelected = selectedDates.includes(cell.iso);
+          const weekendText =
+            cell.dow === 0 ? "text-red-500" : cell.dow === 6 ? "text-blue-500" : "text-slate-700";
           return (
             <button
               key={cell.iso}
               type="button"
               onClick={() => onToggleDate(cell.iso)}
               className={`h-8 rounded-lg text-xs font-bold transition flex items-center justify-center ${
-                isSelected ? "bg-indigo-600 text-white shadow-xs" : "bg-white hover:bg-indigo-50 text-slate-700"
+                isSelected
+                  ? "bg-indigo-600 text-white shadow-xs"
+                  : `bg-white hover:bg-indigo-50 ${weekendText}`
               }`}
             >
               {cell.day}
@@ -857,8 +916,9 @@ function CalendarSelector({ selectedDates, onToggleDate, onClearDates }) {
           );
         })}
       </div>
+
       {selectedDates.length > 0 && (
-        <div className="mt-2 pt-2 border-t border-slate-200 flex items-center justify-between">
+        <div className="pt-2 border-t border-slate-200 flex items-center justify-between">
           <div className="flex flex-wrap gap-1">
             {selectedDates.map((d) => (
               <span key={d} className="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-md text-xs font-bold">
