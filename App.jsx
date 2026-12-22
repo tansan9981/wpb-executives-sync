@@ -480,6 +480,68 @@ const mergeDec9Decisions = (decisions) => {
 
 INITIAL_STATE.tasks = mergeDec9Tasks(INITIAL_STATE.tasks);
 INITIAL_STATE.decisions = mergeDec9Decisions(INITIAL_STATE.decisions);
+// === 12/16(第6回) 幹部代会議 追加分データ＆自動合体処理（既存進捗は保持） ===
+const DEC16_NEW_TASKS = [
+  { id: "todo-66", createdAt: 1066, who: "小林秀星（副部長）", when: "抽選ツール：12/23(水)まで ／ 通年調査：12/31(木)まで", what: "① 2月ライブ抽選ツールを「個人上限最優先」へ改修し、被りバンド除外ロジックも反映する。\n② 既存バンドが平均1/4の確率で当選するよう重みを計算し、12/23抽選に備える。\n③ 来年度の通年バンド枠数調査フォーム（12/31配信予定）を作成する。（12/16幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/16会議追加", updatedAt: "12/16" },
+  { id: "todo-67", createdAt: 1067, who: "渡会啓人（ギター（パトリ））・平野春音（会計）", when: "早急に", what: "2スタ・マーシャル修理用の段ボールについて、先輩・修理先へ確認しつつ特注作成（約3,000円）の手配を進める。（12/16幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/16会議追加", updatedAt: "12/16" },
+  { id: "todo-68", createdAt: 1068, who: "弘田隼大（総務）", when: "私物リマインド：12/27(日)前まで ／ フォーム整理：順次", what: "① 12/27大掃除に向けて、部室にある私物・貴重品を取りに来るよう部員全体へリマインドを流す。\n② 年末年始に集中する各種アンケート・フォーム類（通年調査・新歓パンフ・HPプロフィール等）が混線しないよう整理する。（12/16幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/16会議追加", updatedAt: "12/16" },
+  { id: "todo-69", createdAt: 1069, who: "小川美晴・浦山大樹・森柊実・小林秀星・弘田隼大（大掃除班）", when: "12/27(日) 昼以降", what: "① 部室の新しい延長ケーブルおよび床拭き用の雑巾等を購入する。\n② 12/27(日)昼以降、まず楽器庫（奥側中心）を整理した上で部室・2スタの大掃除を実施し、物置ラックの個数を臨機応変に判断する（撤去・分解時は生活課へ事前相談）。（12/16幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/16会議追加", updatedAt: "12/16" },
+  { id: "todo-70", createdAt: 1070, who: "安部建人（部長）・春日京介・幹部代全員", when: "①②：12/21〜12/23まで ／ ③OB取材：年内目標", what: "① 2月ライブ確定枠でバンドが被った場合は「当事者同士で話し合う」旨を宮本拓実さん等へ回答・共有する。\n② スリピライブ出演に伴う2月ライブキャンセル有無の確認（キャンセルフォームまたは個別確認）を行う。\n③ OB活躍取材の質問内容をLINEで確定し、ひなこさん・うっちーさん（担当候補：春日京介）・そうさん・ヤモリさん（田中美桜さん）・手羽さん・森谷さん等への取材を年内に進める。（12/16幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/16会議追加", updatedAt: "12/16" },
+  { id: "todo-71", createdAt: 1071, who: "春日京介・大橋菜純（文連）", when: "新歓準備前まで（順次）", what: "新歓パンフレットの配布や部室扉・ブースへのQRコード掲示規定について、企画・生活課から確実な承認（許可）を取得する（NG時の代替案も想定）。（12/16幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/16会議追加", updatedAt: "12/16" },
+  { id: "todo-72", createdAt: 1072, who: "朱函悦（web,SNS）・工藤暢々花（1回生）ほか", when: "次回会議（12/23）〜年明け", what: "① ホームページの部員プロフィール更新（希望制・毎年更新）の準備と1回生（工藤暢々花ら）へのフォーム引き継ぎを行う。\n② ホームページ追加内容および新歓特設サイトとの連携（同一ドメイン）案を次回会議までに整理する。（12/16幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/16会議追加", updatedAt: "12/16" },
+  { id: "todo-73", createdAt: 1073, who: "幹部代全員（新歓・パンフ担当）", when: "年明け（1月会議）〜2月末", what: "① フルカラーパンフレットの業者印刷費と新歓期間の補助金について確認する。\n② 講習会終わり頃から新歓パンフ用アンケート（入部理由・個人機材紹介希望・未経験者取材等）を配信し、1月中に素材収集・インタビュー・撮影を完了する。\n③ 年明け（1月会議まで）にパンフ＆特設サイトの編集メンバーを確定し、2月上旬〜中旬仮完成・2月末発注を目指す。（12/16幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/16会議追加", updatedAt: "12/16" },
+  { id: "todo-74", createdAt: 1074, who: "幹部代全員", when: "TT確定後 ／ 年明け会議 ／ 4月以降", what: "【12/16会議からの次回以降持ち越し事項】\n① 2月ライブ機材手持ち運搬担当（TT確定後に出演しない人・荷物が少ない人を中心に決定）\n② 部室のレイアウト改編・バンドスコア最終収納・弦専用ゴミ箱等の追加購入（大掃除後の年明け会議で決定）\n③ 機材車のサイズアップ詳細（次に大きく使う7月定例前・4月以降に検討）。（12/16幹部代）", completed: false, completedBy: [], manualAddedUsers: [], manualExcludedUsers: [], importance: 0, updatedBy: "12/16会議追加", updatedAt: "12/16" }
+];
+
+const DEC16_CATEGORY_UPDATES = {
+  "cat-6": "■ 学祭・生花手配・学祭反省と人員再配置・新歓SNS＆パンフレット・HP方針"
+};
+
+const DEC16_NEW_DECISIONS = {
+  "cat-1": [
+    { id: "dec-113", createdAt: 3113, title: "【12/16更新】部室大掃除（12/27）の手順・物置ラック・備品購入・私物撤去リマインド（12/16幹部代）", content: "①12/27(日)昼以降の大掃除は「先に楽器庫（主に奥側）を整理→部室・2スタの掃除」の順で実施（参加：小川美晴・浦山大樹・森柊実・小林秀星・弘田隼大）。\n②物置ラック（現在2個）の扱い（2つ残す／1つ残す／撤去）は、大掃除を実施した上で臨機応変に判断する（撤去・分解時は生活課へ相談）。\n③レイアウト変更・バンドスコア収納・弦専用ゴミ箱等の導入は、大掃除後の年明け会議で「部室改編」として決定（年末年始はスコアが一時別保管となる可能性あり）。\n④劣化した部室の延長ケーブルおよび床拭き用雑巾等の購入を承認（掃除機は既存を使用）。\n⑤大掃除前に「弘田隼大」が私物・貴重品撤去のリマインドを全体配信する。", importance: 0 }
+  ],
+  "cat-2": [
+    { id: "dec-207", createdAt: 3207, title: "【12/16更新】来年度の通年調査フォームの配信整理（12/16幹部代）", content: "来年度の通年バンド枠数調査フォーム（12/31配信・1/16締切予定）を作成する。年末年始は新歓系アンケート・HPプロフィール更新フォーム等と重なり混線しやすいため、弘田隼大らを中心に配信タイミングを整理して進める。", importance: 0 }
+  ],
+  "cat-4": [
+    { id: "dec-415", createdAt: 3415, title: "【12/16更新】2月ライブ抽選ルール改修・既存バンド重み（1/4）・1バンド保証の例外（12/16幹部代）", content: "①2月ライブ（目標：最大63バンド・最低60バンド）の抽選は「4回生確定枠」と「1バンド保証」を除外した上で1回で完結させる。\n②抽選ツールの優先順位を「個人上限最優先」へ改修し（担当：小林秀星）、被りバンド除外ロジックも反映する。上限を低めに設定して60バンドに達しない場合のみ上限を段階的に引き上げて再抽選する。\n③1バンド保証のために個人上限を超える人が出るケース、および既存バンドが1バンド保証で確定通過するケースは許容する。\n④既存バンド（裏通年・1月スリピ関連含む）は、投票結果（1/4が10票 vs 1/3が6票、再協議希望なく多数決）により「平均的に1/4の確率で当選するように重みを計算する」（黒板目安3:1＝25.3%≒1/4／病欠キャンセルは当選扱いしない）。\n⑤スリピ出演に伴う2月ライブ辞退バンドの確認（キャンセルフォームまたは個別確認）を進める。", importance: 0 },
+    { id: "dec-416", createdAt: 3416, title: "【12/16追加】2月ライブ確定枠のバンド被り対応・機材手持ち運搬担当の決定時期（12/16幹部代）", content: "①2月ライブの4回生確定枠同士で別々の人から同じバンド（アーティスト）が出た場合は、幹部では決めず「当事者同士で話し合って決めてもらう」ことに決定（宮本拓実さんからの相談への回答）。\n②2月ライブの機材手持ち運搬担当（機材車なし方針）は、タイムテーブル（TT）確定後に出演しない人・荷物が少ない人を中心に決定する。", importance: 0 },
+    { id: "dec-417", createdAt: 3417, title: "【12/16更新】5月ライブの会場予約完了（12/16幹部代）", content: "5月ライブは「2027年5月5日（水・祝／GW最終日見込み）・池袋BlackHole・9:00〜21:00（12時間パック）」で予約を完了（物価高騰等により従来よりやや値上がり）。", importance: 0 }
+  ],
+  "cat-5": [
+    { id: "dec-510", createdAt: 3510, title: "【12/16追加】マーシャル修理用段ボール・部室備品の購入承認（12/16幹部代）", content: "①2スタ・マーシャル修理用の段ボールについて、先輩・修理先へ専用箱指定の有無等を確認しつつ特注作成（約3,000円）する方向で承認。\n②劣化した部室の新しい延長ケーブルおよび大掃除用の床拭き雑巾等の購入を承認。", importance: 0 },
+    { id: "dec-511", createdAt: 3511, title: "【12/16確認】機材車サイズアップの検討時期（12/16幹部代）", content: "お立ち台3つ積載時のサイズアップ（10分＋100円、往復＋2,400円程度）の詳細は、次に機材車を大きく使う7月定例（立川BABEL）前や4月以降に改めて検討する。", importance: 0 }
+  ],
+  "cat-6": [
+    { id: "dec-606", createdAt: 3606, title: "【12/16更新】新歓パンフレット＆Web特設サイト・OB取材・HPプロフィール方針（12/16幹部代）", content: "①新歓パンフレットは「紙媒体（8ページ構成案・重要事項を厳選し部室や新歓ブースで配布／ブースボードにQR掲示）」と「デジタル／Web特設サイト（QR誘導・詳細掲載、公式HPと同一ドメイン連携）」の両方を作成する。部室扉・ブースへのQRコード掲示等は文連（春日京介・大橋菜純）が企画・生活課から確実な承認を得た上で実施（業者印刷費および新歓補助金の活用を検討）。\n②兼部禁止等の厳しいルールはパンフレットに載せず、「入部説明会」で口頭説明する。\n③WPBの名称について「Play Boysの『Play』とは『遊ぶ』ではなく『演奏する』という意味である」旨を明記する。\n④掲載候補：組織図、部員データ（学部学科・男女比・パート比・経験/未経験割合・入部理由アンケート結果等）、2026年度通年バンド、共有＆個人機材・ステージ配置、未経験者上達日記（鶴田遼介さん等を想定・演奏QR付き）、ウエスタン人気曲（4〜5曲・インスタ動画QR）など。\n⑤OBの活躍取材（紙は軽く・詳細はWeb）は質問内容をLINEで決め年内完了目標で進める（候補：ひなこさん、うっちーさん［春日京介担当候補］、そうさん、ヤモリさん［田中美桜さん］、手羽さん、森谷さん等）。\n⑥パンフレット＆特設サイトの編集メンバーは同一体制とし年明け（1月会議まで）に確定。2月上旬〜中旬に仮完成・確認、2月末までに業者発注を目指す（12月下旬〜1月中にアンケート・取材・撮影完了）。\n⑦公式ホームページの部員プロフィールは「毎年変える（希望制：変えたい人は更新）」に決定（1回生・工藤暢々花らへのフォーム引き継ぎも実施）。", importance: 0 }
+  ]
+};
+
+const mergeDec16Tasks = (tasks) => {
+  const base = Array.isArray(tasks) ? tasks : [];
+  const existingIds = new Set(base.map((t) => t.id));
+  const missing = DEC16_NEW_TASKS.filter((t) => !existingIds.has(t.id));
+  return missing.length > 0 ? [...missing, ...base] : base;
+};
+
+const mergeDec16Decisions = (decisions) => {
+  const base = Array.isArray(decisions) ? decisions : [];
+  return base.map((cat) => {
+    const updatedCategory = DEC16_CATEGORY_UPDATES[cat.id] || cat.category;
+    const addItems = DEC16_NEW_DECISIONS[cat.id] || [];
+    const existingIds = new Set((cat.items || []).map((it) => it.id));
+    const missingItems = addItems.filter((it) => !existingIds.has(it.id));
+    return {
+      ...cat,
+      category: updatedCategory,
+      items: missingItems.length > 0 ? [...(cat.items || []), ...missingItems] : (cat.items || [])
+    };
+  });
+};
+
+INITIAL_STATE.tasks = mergeDec16Tasks(INITIAL_STATE.tasks);
+INITIAL_STATE.decisions = mergeDec16Decisions(INITIAL_STATE.decisions);
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 const formatNow = () => {
@@ -1156,8 +1218,8 @@ export default function App() {
       if (saved) {
         const parsed = JSON.parse(saved);
         return {
-         tasks: mergeDec9Tasks(mergeDec2Tasks(mergeNov18Tasks(upgradeTasksForKizaiKonyu(parsed.tasks)))),
-          decisions: mergeDec9Decisions(mergeDec2Decisions(mergeNov18Decisions(Array.isArray(parsed.decisions) ? parsed.decisions : INITIAL_STATE.decisions))),
+tasks: mergeDec16Tasks(mergeDec9Tasks(mergeDec2Tasks(mergeNov18Tasks(upgradeTasksForKizaiKonyu(parsed.tasks))))),
+          decisions: mergeDec16Decisions(mergeDec9Decisions(mergeDec2Decisions(mergeNov18Decisions(Array.isArray(parsed.decisions) ? parsed.decisions : INITIAL_STATE.decisions)))),
           memos: parsed.memos && typeof parsed.memos === "object" ? parsed.memos : {},
           logs: Array.isArray(parsed.logs) ? parsed.logs : INITIAL_STATE.logs,
           loginLogs: Array.isArray(parsed.loginLogs) ? parsed.loginLogs : [],
@@ -1286,8 +1348,8 @@ export default function App() {
         const data = snap.data();
         if (data && Array.isArray(data.tasks) && Array.isArray(data.decisions)) {
           const normalized = {
-tasks: mergeDec9Tasks(mergeDec2Tasks(mergeNov18Tasks(upgradeTasksForKizaiKonyu(data.tasks)))),
-            decisions: mergeDec9Decisions(mergeDec2Decisions(mergeNov18Decisions(data.decisions))),
+tasks: mergeDec16Tasks(mergeDec9Tasks(mergeDec2Tasks(mergeNov18Tasks(upgradeTasksForKizaiKonyu(data.tasks))))),
+            decisions: mergeDec16Decisions(mergeDec9Decisions(mergeDec2Decisions(mergeNov18Decisions(data.decisions)))),
             memos: data.memos && typeof data.memos === "object" ? data.memos : {},
             logs: Array.isArray(data.logs) ? data.logs : [],
             loginLogs: Array.isArray(data.loginLogs) ? data.loginLogs : [],
@@ -1352,8 +1414,8 @@ tasks: mergeDec9Tasks(mergeDec2Tasks(mergeNov18Tasks(upgradeTasksForKizaiKonyu(d
           }
           const data = snap.data();
           if (data && Array.isArray(data.tasks) && Array.isArray(data.decisions)) {
-          const mergedTasks = mergeDec9Tasks(mergeDec2Tasks(mergeNov18Tasks(upgradeTasksForKizaiKonyu(data.tasks))));
-            const mergedDecisions = mergeDec9Decisions(mergeDec2Decisions(mergeNov18Decisions(data.decisions)));
+const mergedTasks = mergeDec16Tasks(mergeDec9Tasks(mergeDec2Tasks(mergeNov18Tasks(upgradeTasksForKizaiKonyu(data.tasks)))));
+            const mergedDecisions = mergeDec16Decisions(mergeDec9Decisions(mergeDec2Decisions(mergeNov18Decisions(data.decisions))));
             const normalized = {
               tasks: mergedTasks,
               decisions: mergedDecisions,
@@ -1364,7 +1426,9 @@ tasks: mergeDec9Tasks(mergeDec2Tasks(mergeNov18Tasks(upgradeTasksForKizaiKonyu(d
             };
             setBoardState(normalized);
             localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(normalized));
-            if (mergedTasks.length !== data.tasks.length) {
+            const oldDecCount = (data.decisions || []).reduce((acc, c) => acc + ((c.items || []).length), 0);
+            const newDecCount = mergedDecisions.reduce((acc, c) => acc + ((c.items || []).length), 0);
+            if (mergedTasks.length !== data.tasks.length || newDecCount !== oldDecCount) {
               setDoc(docRef, { ...normalized, lastModified: Date.now() }).catch(() => {});
             }
           }
