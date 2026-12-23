@@ -2745,16 +2745,8 @@ const mergedTasks = mergeDec16Tasks(mergeDec9Tasks(mergeDec2Tasks(mergeNov18Task
   };
 
   // --- コンパクトな並び替え＆絞り込みバー ---
-  const renderCompactControlBar = ({ sortMode, setSortMode, onPermanentSort, includeWhoSort = true }) => (
-    <div className="bg-white border border-slate-200 rounded-2xl p-3 shadow-2xs space-y-2.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 flex-1 min-w-[210px]">
-          <span className="text-xs font-bold text-slate-500 shrink-0">並び順:</span>
-          <select
-            value={sortMode}
-            onChange={(e) => setSortMode(e.target.value)}
-            className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          >const renderCompactControlBar = ({ sortMode, setSortMode, onPermanentSort, includeWhoSort = true, includeDeadlineSort = true }) => (
+// --- コンパクトな並び替え＆絞り込みバー ---
+  const renderCompactControlBar = ({ sortMode, setSortMode, onPermanentSort, includeWhoSort = true, includeDeadlineSort = true }) => (
     <div className="bg-white border border-slate-200 rounded-2xl p-3 shadow-2xs space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 flex-1 min-w-[210px]">
@@ -2772,14 +2764,6 @@ const mergedTasks = mergeDec16Tasks(mergeDec9Tasks(mergeDec2Tasks(mergeNov18Task
             <option value="imp_asc">★ 重要度が低い順（★1→なし）</option>
             {includeWhoSort && <option value="who_asc">👤 担当者名順</option>}
             <option value="manual">↕️ 手動順（↑↓ボタンで移動）</option>
-          </select>
-        </div>
-            <option value="manual">↕️ 手動順（↑↓ボタンで移動）</option>
-            <option value="added_asc">🕒 追加順（昇順：古い→新しい）</option>
-            <option value="added_desc">🕒 追加順（降順：新しい→古い）</option>
-            <option value="imp_desc">★ 重要度が高い順（★5→なし）</option>
-            <option value="imp_asc">★ 重要度が低い順（★1→なし）</option>
-            {includeWhoSort && <option value="who_asc">👤 担当者名順</option>}
           </select>
         </div>
 
@@ -2861,7 +2845,6 @@ const mergedTasks = mergeDec16Tasks(mergeDec9Tasks(mergeDec2Tasks(mergeNov18Task
       )}
     </div>
   );
-
   // =========================================================================
   // 未ログイン時のログイン画面
   // =========================================================================
