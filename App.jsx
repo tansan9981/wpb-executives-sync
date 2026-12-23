@@ -69,12 +69,14 @@ const getImportanceMeta = (val) => {
 };
 
 const SORT_MODE_LABELS = {
-  manual: "手動順（↑↓ボタンで移動）",
-  added_asc: "追加順（昇順：古い→新しい）",
-  added_desc: "追加順（降順：新しい→古い）",
+  added_desc: "追加順（新しい→古い）",
+  updated_desc: "更新・会議日が新しい順",
+  when_asc: "期限が近い順（日付優先）",
+  added_asc: "追加順（古い→新しい）",
   imp_desc: "重要度が高い順（★5→★1→なし）",
   imp_asc: "重要度が低い順（★1→★5→なし）",
-  who_asc: "担当者名順"
+  who_asc: "担当者名順",
+  manual: "手動順（↑↓ボタンで移動）"
 };
 
 // --- 写真の役職表に基づく幹部代メンバー20名と担当役職データ ---
@@ -777,14 +779,93 @@ const getAddedOrderValue = (item) => {
   return 0;
 };
 
+// 2026年10〜12月は2026年、1〜9月は2027年として数値化
+const toAcademicYearDateScore = (month, day, hh = 0, mm = 0, explicitYear = null) => {
+  const m = Number(month);
+  const d = Number(day);
+  if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+  const y = explicitYear ? Number(explicitYear) : (m >= 10 ? 2026 : 2027);
+  return (((y * 100 + m) * 100 + d) * 100 + Number(hh || 0)) * 100 + Number(mm || 0);
+};
+
+// 更新日時・会議日のスコアを取得
+const getUpdatedOrderValue = (item) => {
+  const upd = String(item?.updatedAt || "");
+  const updMatch = upd.match(/(?:(20\d{2})\/)?(\d{1,2})\/(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/);
+  if (updMatch) {
+    const score = toAcademicYearDateScore(updMatch[2], updMatch[3], updMatch[4], updMatch[5], updMatch[1]);
+    if (score !== null) return score;
+  }
+
+  const title = String(item?.title || "");
+  let maxScore = 0;
+  const tagRegex = /【(?:(20\d{2})\/)?(\d{1,2})\/(\d{1,2})[^】]*】/g;
+  let m;
+  while ((m = tagRegex.exec(title)) !== null) {
+    const s = toAcademicYearDateScore(m[2], m[3], 0, 0, m[1]);
+    if (s !== null && s > maxScore) maxScore = s;
+  }
+  const parenRegex = /[（(]([^）)]*(?:幹部代|幹文連|議事録)[^）)]*)[）)]/g;
+  let pm;
+  while ((pm = parenRegex.exec(title)) !== null) {
+    const dateRegex = /(?:(20\d{2})\/)?(\d{1,2})\/(\d{1,2})/g;
+    let dm;
+    while ((dm = dateRegex.exec(pm[1])) !== null) {
+      const s = toAcademicYearDateScore(dm[2], dm[3], 0, 0, dm[1]);
+      if (s !== null && s > maxScore) maxScore = s;
+    }
+  }
+  if (maxScore > 0) return maxScore;
+
+  if (typeof item?.createdAt === "number" && item.createdAt > 1e11) {
+    const dt = new Date(item.createdAt);
+    return toAcademicYearDateScore(dt.getMonth() + 1, dt.getDate(), dt.getHours(), dt.getMinutes(), dt.getFullYear()) || 0;
+  }
+
+  if (/^dec-\d{3}$/.test(String(item?.id || ""))) {
+    return 202611110000;
+  }
+  return 0;
+};
+
+// 期限（いつまでに）から一番近い日付を取得（日付なしは末尾へ）
+const getDeadlineScore = (item) => {
+  const when = String(item?.when || "");
+  if (!when) return Number.MAX_SAFE_INTEGER;
+  let minScore = Number.MAX_SAFE_INTEGER;
+  const dateRegex = /(?:(20\d{2})\/)?(\d{1,2})\/(\d{1,2})/g;
+  let dm;
+  while ((dm = dateRegex.exec(when)) !== null) {
+    const s = toAcademicYearDateScore(dm[2], dm[3], 0, 0, dm[1]);
+    if (s !== null && s < minScore) minScore = s;
+  }
+  if (minScore < Number.MAX_SAFE_INTEGER) return minScore;
+  const monthMatch = when.match(/(\d{1,2})月/);
+  if (monthMatch) {
+    const s = toAcademicYearDateScore(monthMatch[1], 28, 0, 0, null);
+    if (s !== null) return s;
+  }
+  return Number.MAX_SAFE_INTEGER;
+};
+
 const compareItems = (a, b, mode) => {
   if (mode === "added_asc") return getAddedOrderValue(a) - getAddedOrderValue(b);
   if (mode === "added_desc") return getAddedOrderValue(b) - getAddedOrderValue(a);
+  if (mode === "updated_desc") {
+    const diff = getUpdatedOrderValue(b) - getUpdatedOrderValue(a);
+    if (diff !== 0) return diff;
+    return getAddedOrderValue(b) - getAddedOrderValue(a);
+  }
+  if (mode === "when_asc") {
+    const diff = getDeadlineScore(a) - getDeadlineScore(b);
+    if (diff !== 0) return diff;
+    return getAddedOrderValue(b) - getAddedOrderValue(a);
+  }
   const impA = Number(a.importance) || 0;
   const impB = Number(b.importance) || 0;
   if (mode === "imp_desc") {
     if (impA !== impB) return impB - impA;
-    return getAddedOrderValue(a) - getAddedOrderValue(b);
+    return getAddedOrderValue(b) - getAddedOrderValue(a);
   }
   if (mode === "imp_asc") {
     const rankA = impA === 0 ? 99 : impA;
@@ -797,7 +878,6 @@ const compareItems = (a, b, mode) => {
   }
   return 0;
 };
-
 const isLongContent = (text) => {
   if (!text) return false;
   const lines = String(text).split("\n");
@@ -1248,9 +1328,38 @@ tasks: mergeDec16Tasks(mergeDec9Tasks(mergeDec2Tasks(mergeNov18Tasks(upgradeTask
   const [filterImportance, setFilterImportance] = useState("ALL");
 
   // 並び替えモード
-  const [todoSortMode, setTodoSortMode] = useState("manual");
-  const [doneSortMode, setDoneSortMode] = useState("manual");
-  const [decisionSortMode, setDecisionSortMode] = useState("manual");
+// 並び替えモード（初期値は新しい順 ／ 変更するとブラウザに自動保存）
+  const readSavedSort = (key, fallback) => {
+    try {
+      const val = localStorage.getItem(key);
+      return val && SORT_MODE_LABELS[val] ? val : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  };
+  const [todoSortMode, setTodoSortMode] = useState(() => readSavedSort("wpb_sort_todo", "added_desc"));
+  const [doneSortMode, setDoneSortMode] = useState(() => readSavedSort("wpb_sort_done", "updated_desc"));
+  const [decisionSortMode, setDecisionSortMode] = useState(() => readSavedSort("wpb_sort_decision", "updated_desc"));
+  const [decisionViewMode, setDecisionViewMode] = useState(() => {
+    try {
+      return localStorage.getItem("wpb_decision_view") === "flat" ? "flat" : "category";
+    } catch (e) {
+      return "category";
+    }
+  });
+
+  useEffect(() => {
+    try { localStorage.setItem("wpb_sort_todo", todoSortMode); } catch (e) {}
+  }, [todoSortMode]);
+  useEffect(() => {
+    try { localStorage.setItem("wpb_sort_done", doneSortMode); } catch (e) {}
+  }, [doneSortMode]);
+  useEffect(() => {
+    try { localStorage.setItem("wpb_sort_decision", decisionSortMode); } catch (e) {}
+  }, [decisionSortMode]);
+  useEffect(() => {
+    try { localStorage.setItem("wpb_decision_view", decisionViewMode); } catch (e) {}
+  }, [decisionViewMode]);
 
   // 決定事項カテゴリの開閉状態
   const [collapsedCats, setCollapsedCats] = useState({});
@@ -2645,7 +2754,26 @@ const mergedTasks = mergeDec16Tasks(mergeDec9Tasks(mergeDec2Tasks(mergeNov18Task
             value={sortMode}
             onChange={(e) => setSortMode(e.target.value)}
             className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          >const renderCompactControlBar = ({ sortMode, setSortMode, onPermanentSort, includeWhoSort = true, includeDeadlineSort = true }) => (
+    <div className="bg-white border border-slate-200 rounded-2xl p-3 shadow-2xs space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 flex-1 min-w-[210px]">
+          <span className="text-xs font-bold text-slate-500 shrink-0">並び順:</span>
+          <select
+            value={sortMode}
+            onChange={(e) => setSortMode(e.target.value)}
+            className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           >
+            <option value="added_desc">🆕 追加順（新しい→古い）</option>
+            <option value="updated_desc">🔄 更新・会議日が新しい順</option>
+            {includeDeadlineSort && <option value="when_asc">⏰ 期限が近い順（日付優先）</option>}
+            <option value="added_asc">🕒 追加順（古い→新しい）</option>
+            <option value="imp_desc">★ 重要度が高い順（★5→なし）</option>
+            <option value="imp_asc">★ 重要度が低い順（★1→なし）</option>
+            {includeWhoSort && <option value="who_asc">👤 担当者名順</option>}
+            <option value="manual">↕️ 手動順（↑↓ボタンで移動）</option>
+          </select>
+        </div>
             <option value="manual">↕️ 手動順（↑↓ボタンで移動）</option>
             <option value="added_asc">🕒 追加順（昇順：古い→新しい）</option>
             <option value="added_desc">🕒 追加順（降順：新しい→古い）</option>
@@ -2939,12 +3067,13 @@ const mergedTasks = mergeDec16Tasks(mergeDec9Tasks(mergeDec2Tasks(mergeNov18Task
 
             {myPageSubTab === "todo" && (
               <div className="space-y-3">
-                {renderCompactControlBar({
-                  sortMode: todoSortMode,
-                  setSortMode: setTodoSortMode,
-                  onPermanentSort: (mode) => applyPermanentTaskSort(false, mode),
-                  includeWhoSort: false
-                })}
+              {renderCompactControlBar({
+              sortMode: decisionSortMode,
+              setSortMode: setDecisionSortMode,
+              onPermanentSort: decisionViewMode === "category" ? (mode) => applyPermanentDecisionSort(mode) : null,
+              includeWhoSort: false,
+              includeDeadlineSort: false
+            })}
 
                 <div className="space-y-2.5">
                   {myTodoList.length === 0 ? (
@@ -3248,28 +3377,201 @@ const mergedTasks = mergeDec16Tasks(mergeDec9Tasks(mergeDec2Tasks(mergeNov18Task
               onPermanentSort: (mode) => applyPermanentDecisionSort(mode),
               includeWhoSort: false
             })}
+<div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex bg-slate-200/80 p-1 rounded-2xl gap-1">
+                <button
+                  type="button"
+                  onClick={() => setDecisionViewMode("category")}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                    decisionViewMode === "category" ? "bg-white text-indigo-700 shadow-xs" : "text-slate-600"
+                  }`}
+                >
+                  📂 カテゴリ別
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDecisionViewMode("flat");
+                    if (decisionSortMode === "manual") setDecisionSortMode("updated_desc");
+                  }}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                    decisionViewMode === "flat" ? "bg-white text-indigo-700 shadow-xs" : "text-slate-600"
+                  }`}
+                >
+                  🕒 全項目まとめ（新しい順）
+                </button>
+              </div>
 
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setCollapsedCats({})}
-                className="text-xs font-bold text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-xl hover:bg-slate-50"
-              >
-                すべて開く
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const next = {};
-                  boardState.decisions.forEach((c) => { next[c.id] = true; });
-                  setCollapsedCats(next);
-                }}
-                className="text-xs font-bold text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-xl hover:bg-slate-50"
-              >
-                すべて折りたたむ
-              </button>
+              {decisionViewMode === "category" && (
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCollapsedCats({})}
+                    className="text-xs font-bold text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-xl hover:bg-slate-50"
+                  >
+                    すべて開く
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = {};
+                      boardState.decisions.forEach((c) => { next[c.id] = true; });
+                      setCollapsedCats(next);
+                    }}
+                    className="text-xs font-bold text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-xl hover:bg-slate-50"
+                  >
+                    すべて折りたたむ
+                  </button>
+                </div>
+              )}
             </div>
 
+            {decisionViewMode === "flat" ? (
+              <div className="space-y-2.5">
+                {(() => {
+                  const q = searchQuery.trim().toLowerCase();
+                  const flatItems = boardState.decisions
+                    .flatMap((cat) =>
+                      (cat.items || []).map((it) => ({ ...it, _catId: cat.id, _catName: cat.category }))
+                    )
+                    .filter((it) => {
+                      const matchImp = matchImportanceFilter(it.importance);
+                      const matchQ =
+                        !q ||
+                        it.title.toLowerCase().includes(q) ||
+                        it.content.toLowerCase().includes(q) ||
+                        it._catName.toLowerCase().includes(q);
+                      return matchImp && matchQ;
+                    })
+                    .sort((a, b) =>
+                      compareItems(a, b, decisionSortMode === "manual" ? "updated_desc" : decisionSortMode)
+                    );
+
+                  if (flatItems.length === 0) {
+                    return (
+                      <div className="bg-white rounded-3xl p-8 text-center text-slate-400 text-sm border border-slate-200">
+                        該当する決定事項がありません
+                      </div>
+                    );
+                  }
+
+                  return flatItems.map((item) => {
+                    const imp = Number(item.importance) || 0;
+                    const isLong = isLongContent(item.content);
+                    const isExpanded = Boolean(expandedItemIds[item.id]);
+                    return (
+                      <div
+                        key={item.id}
+                        className={`p-4 rounded-2xl border transition space-y-2 shadow-2xs ${
+                          imp === 5
+                            ? "bg-rose-50/30 border-rose-200"
+                            : imp === 4
+                            ? "bg-orange-50/20 border-orange-200"
+                            : "bg-white hover:bg-slate-50/60 border-slate-200"
+                        }`}
+                      >
+                        <div className="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg inline-block break-words">
+                          {item._catName}
+                        </div>
+                        <div className="flex items-start justify-between gap-2">
+                          <div
+                            onClick={() => {
+                              if (isLong) toggleExpandItem(item.id);
+                              else setDetailModalItem({ type: "decision", data: item, catId: item._catId, catName: item._catName });
+                            }}
+                            className="flex flex-wrap items-center gap-1.5 min-w-0 flex-1 cursor-pointer"
+                          >
+                            <ImportanceBadge importance={item.importance} />
+                            <span className="font-bold text-sm text-slate-900 break-words">
+                              {item.title}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-0.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => setDetailModalItem({ type: "decision", data: item, catId: item._catId, catName: item._catName })}
+                              className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-slate-100 rounded-lg"
+                              title="詳細ウィンドウで全文を見る"
+                            >
+                              <Maximize2 size={13} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => startEditDecision(item._catId, item)}
+                              className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-slate-100 rounded-lg"
+                              title="編集"
+                            >
+                              <Edit2 size={14} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteDecision(item._catId, item.id, item.title)}
+                              className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg"
+                              title="削除"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        </div>
+                        <div
+                          onClick={() => {
+                            if (isLong) toggleExpandItem(item.id);
+                            else setDetailModalItem({ type: "decision", data: item, catId: item._catId, catName: item._catName });
+                          }}
+                          className="cursor-pointer"
+                        >
+                          <p
+                            className={`text-xs sm:text-sm text-slate-700 whitespace-pre-wrap break-words leading-relaxed ${
+                              isLong && !isExpanded ? "line-clamp-2" : ""
+                            }`}
+                          >
+                            {item.content}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          {isLong ? (
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => toggleExpandItem(item.id)}
+                                className="text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-3 py-1 rounded-lg flex items-center gap-1 transition"
+                              >
+                                {isExpanded ? (
+                                  <>
+                                    <ChevronUp size={14} />
+                                    <span>折りたたむ</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <ChevronDown size={14} />
+                                    <span>全文・詳細を開く</span>
+                                  </>
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDetailModalItem({ type: "decision", data: item, catId: item._catId, catName: item._catName })}
+                                className="text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg flex items-center gap-1 transition"
+                              >
+                                <Maximize2 size={12} />
+                                <span>拡大表示</span>
+                              </button>
+                            </div>
+                          ) : (
+                            <span />
+                          )}
+                          {item.updatedBy && (
+                            <div className="text-[10px] text-slate-400 ml-auto">
+                              更新: {item.updatedBy} ({item.updatedAt})
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  });
+                })()}
+              </div>
+            ) : (
             <div className="space-y-3">
               {boardState.decisions.map((cat) => {
                 const q = searchQuery.trim().toLowerCase();
@@ -3487,13 +3789,14 @@ const mergedTasks = mergeDec16Tasks(mergeDec9Tasks(mergeDec2Tasks(mergeNov18Task
                     )}
                   </div>
                 );
-              })}
+             })}
             </div>
+            )}
           </div>
         )}
 
         {/* =================================================================== */}
-        {/* タブ4: 出力・管理（変更履歴＆ログイン履歴は管理者「小林秀星」のみ表示） */}
+        {/* タブ4: 出力・管理
         {/* =================================================================== */}
         {activeTab === "logs" && (
           <div className="space-y-4">
